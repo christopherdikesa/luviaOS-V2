@@ -1,13 +1,12 @@
 import { addCustomer } from "@/lib/actions";
-import { requireUser, selectRows } from "@/lib/supabase";
+import { selectRows } from "@/lib/supabase";
 export const dynamic = "force-dynamic";
 type Customer = { id: string; full_name: string; phone: string | null; email: string | null; notes: string | null; updated_at: string };
 export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const user = await requireUser();
   const { q = "" } = await searchParams;
   const safeQ = q.replace(/[(),.*]/g, " ").replace(/\s+/g, " ").trim();
-  const query: Record<string, string> = { user_id: `eq.${user.id}`, order: "updated_at.desc", limit: "100" };
-  if (safeQ) query.or = `(full_name.ilike.*${safeQ}*,phone.ilike.*${safeQ}*,email.ilike.*${safeQ}*)`;
+  const query: Record<string, string> = { order: "updated_at.desc", limit: "100" };
+  if (safeQ) query.or = "(full_name.ilike.*" + safeQ + "*,phone.ilike.*" + safeQ + "*,email.ilike.*" + safeQ + "*)";
   const rows = await selectRows<Customer>("luviaos_customers", query);
   return <main className="page">
     <header><h1>Clients</h1><form><input name="q" defaultValue={q} placeholder="Nom, téléphone, e-mail" aria-label="Rechercher"/></form></header>
