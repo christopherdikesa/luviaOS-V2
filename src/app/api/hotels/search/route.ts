@@ -1,7 +1,6 @@
 import { getCurrentUser } from "@/lib/supabase";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { nuiteeRequest } from "@/lib/nuitee";
 
 const schema = z.object({
   destination: z.string().trim().min(2),
