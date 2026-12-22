@@ -1,3 +1,4 @@
+import { getCurrentUser } from "@/lib/supabase";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -8,7 +9,7 @@ const schema = z.object({
   adults: z.coerce.number().int().min(1).max(9).default(1),
 });
 
-export async function POST(request: Request) {
+export async function POST(request: Request) {\n  if (!await getCurrentUser()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const input = schema.parse(await request.json());
     // TODO: map to the flight endpoint and payload enabled for this Nuitée account.
