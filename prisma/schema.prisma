@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider = "postgresql"
+  url      = env("PRISMA1_DATABASE_URL")
 }
 
 model Customer {
@@ -27,8 +27,8 @@ model Quote {
   title       String
   status      String   @default("DRAFT")
   currency    String   @default("USD")
-  totalCents   Int      @default(0)
-  costCents    Int      @default(0)
+  totalCents  Int      @default(0)
+  costCents   Int      @default(0)
   notes       String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
