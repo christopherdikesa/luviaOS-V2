@@ -1,6 +1,6 @@
+import { getCurrentUser } from "@/lib/supabase";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { nuiteeRequest } from "@/lib/nuitee";
 
 const schema = z.object({
   destination: z.string().trim().min(2),
@@ -10,6 +10,7 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
+  if (!await getCurrentUser()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const input = schema.parse(await request.json());
     // TODO: map this normalized input to the exact hotel-search request

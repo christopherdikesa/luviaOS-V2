@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/supabase";
 import { Place } from "@/components/Place";
 import { Dates } from "@/components/Dates";
 import { Results, type Result } from "@/components/Results";
@@ -25,6 +26,7 @@ async function search(q: Q): Promise<Result[]> {
   }).sort((a, b) => a.price - b.price).slice(0, 30);
 }
 export default async function Page({ searchParams }: { searchParams: Promise<Q> }) {
+  await requireUser();
   const q = await searchParams;
   return <main className="page"><header><h1>Vols</h1></header>
     <form className="add search">

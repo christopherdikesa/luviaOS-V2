@@ -1,18 +1,21 @@
 import Link from "next/link";
 import { BarChart3, CalendarDays, Plane, BedDouble, PartyPopper, PieChart, Bell, Building2 } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { requireUser, selectRows } from "@/lib/supabase";
 import { day, labels, money, totals } from "@/lib/format";
 export const dynamic = "force-dynamic";
+type Quote = { id: string; status: string; created_at: string };
+type Booking = { id: string; reference: string; status: string; type: string; currency: string; total_cents: number; cost_cents: number; created_at: string; customer: { full_name: string } | null };
 export default async function Home() {
+  const user = await requireUser();
   const [quotes, bookings] = await Promise.all([
-    prisma.quote.findMany({ include: { customer: true }, orderBy: { updatedAt: "desc" } }),
-    prisma.booking.findMany({ include: { customer: true }, orderBy: { createdAt: "desc" } }),
+    selectRows<Quote>("luviaos_quotes", { user_id: `eq.${user.id}`, select: "id,status,created_at", order: "created_at.desc", limit: "500" }),
+    selectRows<Booking>("luviaos_bookings", { user_id: `eq.${user.id}`, select: "*,customer:luviaos_customers(full_name)", order: "created_at.desc", limit: "500" }),
   ]);
   const active = bookings.filter(b => b.status !== "CANCELLED");
-  const sales = totals(active);
+  const sales = totals(active.map(b => ({ currency: b.currency, totalCents: b.total_cents, costCents: b.cost_cents })));
   const cur = sales[0]?.[0] ?? "USD";
   const year = new Date().getFullYear();
-  const series = [0, 1].map(k => Array.from({ length: 12 }, (_, m) => active.filter(b => b.currency === cur && b.createdAt.getFullYear() === year && b.createdAt.getMonth() === m).reduce((s, b) => s + b.totalCents - (k ? b.costCents : 0), 0)));
+  const series = [0, 1].map(k => Array.from({ length: 12 }, (_, m) => active.filter(b => b.currency === cur && new Date(b.created_at).getFullYear() === year && new Date(b.created_at).getMonth() === m).reduce((s, b) => s + b.total_cents - (k ? b.cost_cents : 0), 0)));
   const max = Math.max(1, ...series[0]);
   const line = (v: number[]) => v.map((n, i) => `${70 + i * 56},${190 - Math.max(0, n) / max * 170}`).join(" ");
   const type = (t: string) => active.filter(b => b.type === t).length;
@@ -33,7 +36,7 @@ export default async function Home() {
           {["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"].map((m, i) => <text key={m} x={70 + i * 56} y="210" textAnchor="middle">{m}</text>)}
         </svg></section>
       <section className="panel"><h2>Réservations en direct<small>Dernières réservations</small></h2>
-        {bookings.slice(0, 4).map(b => <Link className="row" href="/bookings" key={b.id}><span>{b.customer?.fullName ?? b.reference}<small>{b.reference}, {day(b.createdAt)}</small></span><mark data-s={b.status}>{labels[b.status]}</mark></Link>)}
+        {bookings.slice(0, 4).map(b => <Link className="row" href="/bookings" key={b.id}><span>{b.customer?.full_name ?? b.reference}<small>{b.reference}, {day(new Date(b.created_at))}</small></span><mark data-s={b.status}>{labels[b.status]}</mark></Link>)}
         {!bookings.length && <p className="empty">Aucune réservation.</p>}</section>
       <section className="panel"><h2>CRM Leads & Pipeline<small>Devis par étape</small></h2>
         <div className="pipe">{["DRAFT", "SENT", "ACCEPTED", "LOST"].map(s => <Link href="/quotes" key={s}><b>{quotes.filter(q => q.status === s).length}</b>{labels[s]}</Link>)}</div></section>

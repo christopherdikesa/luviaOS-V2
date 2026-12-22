@@ -1,5 +1,8 @@
 import { nuiteeRequest } from "@/lib/nuitee";
+import { getCurrentUser } from "@/lib/supabase";
+
 export async function GET(req: Request) {
+  if (!await getCurrentUser()) return Response.json({ error: "Unauthorized" }, { status: 401 });
   const q = new URL(req.url).searchParams.get("q")?.trim() ?? "";
   if (q.length < 2) return Response.json([]);
   try {
