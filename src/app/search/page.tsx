@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireUser, selectRows } from "@/lib/supabase";
+export const dynamic = "force-dynamic";
 type Customer = { id: string; full_name: string };
 type Quote = { id: string; reference: string; title: string };
 type Booking = { id: string; reference: string };
