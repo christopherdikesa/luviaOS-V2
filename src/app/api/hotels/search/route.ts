@@ -10,7 +10,8 @@ const schema = z.object({
   adults: z.coerce.number().int().min(1).max(12).default(2),
 });
 
-export async function POST(request: Request) {\n  if (!await getCurrentUser()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+export async function POST(request: Request) {
+  if (!await getCurrentUser()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const input = schema.parse(await request.json());
     // TODO: map this normalized input to the exact hotel-search request
