@@ -65,6 +65,7 @@ create policy "Users manage their LuviaOS quotes" on public.luviaos_quotes
 create policy "Users manage their LuviaOS bookings" on public.luviaos_bookings
   for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
+revoke all on public.luviaos_customers, public.luviaos_quotes, public.luviaos_bookings from anon;
 grant select, insert, update, delete on public.luviaos_customers, public.luviaos_quotes, public.luviaos_bookings to authenticated;
 
 create or replace function public.luviaos_accept_quote(p_quote_id uuid)
@@ -83,7 +84,7 @@ begin
   insert into public.luviaos_bookings
     (user_id, reference, customer_id, type, provider, status, currency, total_cents, cost_cents, details_json)
   values
-    (auth.uid(), 'R-' || to_char(clock_timestamp(), 'YYYYMMDDHH24MISSMS'),
+    (auth.uid(), 'R-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)),
      q.customer_id, 'OTHER', 'MANUAL', 'CONFIRMED', q.currency,
      q.total_cents, q.cost_cents, jsonb_build_object('title', q.title, 'quote', q.reference));
 end;
