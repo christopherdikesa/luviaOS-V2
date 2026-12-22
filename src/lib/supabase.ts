@@ -35,15 +35,12 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const { url, key } = config();
   const token = (await cookies()).get(accessCookie)?.value;
   if (!token) redirect("/login");
+  const headers = new Headers(init.headers);
+  headers.set("apikey", key);
+  headers.set("Authorization", `Bearer ${token}`);
+  headers.set("Content-Type", "application/json");
   const response = await fetch(`${url}/rest/v1/${path}`, {
-    ...init,
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-      ...(init.headers ?? {}),
-    },
-    cache: "no-store",
+    ...init, headers, cache: "no-store",
   });
   if (response.status === 401) redirect("/login?error=session");
   if (!response.ok) {
