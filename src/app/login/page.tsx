@@ -2,6 +2,7 @@ import { signIn, signUp } from "@/lib/auth-actions";
 import { getCurrentUser } from "@/lib/supabase";
 import { redirect } from "next/navigation";
 
+export const dynamic = "force-dynamic";
 type Q = { mode?: string; error?: string; registered?: string; next?: string };
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Q> }) {
   if (await getCurrentUser()) redirect("/");
