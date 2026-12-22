@@ -1,71 +1,62 @@
-# Luvia Travel OS
+# LuviaOS
 
-Single-user travel agency workspace starter. No authentication and no multi-tenancy.
+LuviaOS is a Next.js travel-agency workspace backed by Supabase Auth and Postgres.
 
 ## Stack
 - Next.js App Router + TypeScript
-- SQLite + Prisma
+- Supabase Auth (email/password) with HTTP-only cookies
+- Supabase Postgres Data API with row-level security
 - Server-side Nuitée integration boundary
 
-## Requirements
-- Node.js 20.9+
-- npm
+## Environment
+
+Copy `.env.example` to `.env.local` and set:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://hanqcwxmlmklikeoybif.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+NUITEE_API_KEY=
+NUITEE_BASE_URL=https://api.liteapi.travel/v3.0
+```
+
+The publishable key is not a secret. Do not add a Supabase service-role or secret key to this application. Database access uses the signed-in user's JWT and RLS.
+
+## Supabase Auth setup
+
+In Supabase Dashboard → Authentication → URL Configuration:
+- Set Site URL to the deployed LuviaOS URL.
+- Add the deployed LuviaOS URL and local development URL to Redirect URLs.
+
+Email/password signup is enabled by default. If email confirmation is enabled, a new user must confirm their email before signing in.
 
 ## Run locally
 
 ```bash
 npm install
-cp .env.example .env
-npx prisma generate
-npx prisma db push
+cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. Create an account on the login screen.
 
-On Windows PowerShell, use:
+## Database
 
-```powershell
-Copy-Item .env.example .env
-```
+LuviaOS uses dedicated tables in the existing `luce agent` Supabase project:
+- `public.luviaos_customers`
+- `public.luviaos_quotes`
+- `public.luviaos_bookings`
 
-## Nuitée configuration
+Each row has a `user_id` referencing `auth.users`. RLS policies restrict every operation to the authenticated owner. Quote acceptance is performed by an invoker-rights Postgres function so the quote update and booking creation are atomic.
 
-Add your credentials to `.env`:
+The LuviaOS tables are separate from the other tables already present in the Supabase project. Existing tables were not altered.
 
-```env
-NUITEE_API_KEY="your-production-key"
-NUITEE_BASE_URL="the-exact-base-url-from-your-Nuitee-account-docs"
-```
+## Current integration status
 
-Never commit `.env`, expose the API key in client components, or send it to the browser.
+The Supabase data layer, authentication boundary, and customer/quote/booking screens are connected. Flight and hotel search still depend on the exact Nuitée API contract enabled for the account. The flight search route intentionally returns 501 until production access and payload are confirmed.
 
-### Current integration status
+## Security notes
 
-The server-side API client and health check are in place. The hotel and flight routes are deliberately not connected to guessed endpoints or request bodies. Before enabling live search, map each route to the exact endpoint, headers, payload and response contract documented for your Nuitée production account. Confirm flight production access separately.
-
-## Current scope
-- Workspace overview UI
-- Hotel and flight search page shells
-- SQLite data model for customers, quotes and bookings
-- Server-only provider client boundary
-- API health endpoint
-
-## Not included yet
-- Authentication
-- Multi-tenancy
-- Payment processing
-- Live provider search / booking
-- Customer and quote CRUD screens
-
-## Useful commands
-
-```bash
-npm run dev
-npm run lint
-npm run build
-npm run db:studio
-```
-
-## Outil interne
-L'app n'écoute que sur 127.0.0.1 : ne pas l'exposer sans authentification. `npm run backup` (app arrêtée) copie la base dans `backups/`.
+- Never expose Nuitée credentials in client code.
+- Never use Supabase service-role or secret keys in `NEXT_PUBLIC_*` variables.
+- Keep RLS enabled on all LuviaOS tables.
+- The existing project has four unrelated tables without RLS (`messages`, `pending_actions`, `artifacts`, `luce_users`). They were not modified because their access policies belong to the other application using this project.
