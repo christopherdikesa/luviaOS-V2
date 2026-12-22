@@ -1,8 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut } from "@/lib/auth-actions";
-import { Home, Plane, BedDouble, Star, Bus, Users, UserPlus, Contact, Mail, History, BarChart3, Settings, Search, Plus, Bell, CircleHelp, LogOut } from "lucide-react";
+import { Home, Plane, BedDouble, Star, Bus, Users, UserPlus, Contact, Mail, History, BarChart3, Settings, Search, Plus, Bell, CircleHelp } from "lucide-react";
 const groups = [
   ["", [["/", "Dashboard", Home]]],
   ["Bookings", [["/flights", "Vol", Plane], ["/hotels", "Hébergement", BedDouble], ["/experiences", "Expériences", Star], ["/transports", "Transports", Bus]]],
@@ -11,14 +10,13 @@ const groups = [
 const agency = process.env.NEXT_PUBLIC_AGENCY_NAME || "Votre agence";
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  if (path === "/login") return <>{children}</>;
   const who = <Link href="/settings" className="who"><i>{agency[0]}</i><span>{agency}<small>luviaOS Partner</small></span></Link>;
   return <div className="shell">
     <nav className="side" aria-label="Principal">
       <strong><img src="/logo.png" alt="" width={32} height={32}/><span>luviaOS</span></strong>
       {groups.map(([title, items]) => <div key={title}>{title && <p>{title}</p>}{items.map(([href, label, Icon]) =>
         <Link key={href} href={href} aria-current={(href === "/" ? path === "/" : path.startsWith(href)) ? "page" : undefined}><Icon size={18} strokeWidth={1.75}/><span>{label}</span></Link>)}</div>)}
-      <footer>{who}<form action={signOut}><button type="submit" className="nav-signout"><LogOut size={16}/>Déconnexion</button></form></footer>
+      <footer>{who}</footer>
     </nav>
     <div className="content">
       <div className="top">
