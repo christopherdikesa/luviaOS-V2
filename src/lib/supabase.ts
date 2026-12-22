@@ -14,11 +14,12 @@ function config() {
 export type AuthUser = { id: string; email?: string };
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
-  const { url, key } = config();
+  if (!url || !key) return null;
+  const { url: projectUrl, key: publishableKey } = config();
   const token = (await cookies()).get(accessCookie)?.value;
   if (!token) return null;
-  const response = await fetch(`${url}/auth/v1/user`, {
-    headers: { apikey: key, Authorization: `Bearer ${token}` },
+  const response = await fetch(`${projectUrl}/auth/v1/user`, {
+    headers: { apikey: publishableKey, Authorization: `Bearer ${token}` },
     cache: "no-store",
   });
   if (!response.ok) return null;
