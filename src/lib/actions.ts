@@ -2,12 +2,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { randomUUID } from "node:crypto";
 import { insertRow, updateRows, rpc, requireUser } from "./supabase";
 
 const text = z.string().trim();
 const cents = text.transform(v => Math.round(Number(v.replace(/\s/g, "").replace(",", ".") || 0) * 100))
   .pipe(z.number().int().min(0).max(2_000_000_000));
-const ref = (p: string) => `${p}-${Date.now().toString(36).toUpperCase()}`;
+const ref = (p: string) => `${p}-${randomUUID().slice(0, 8).toUpperCase()}`;
 const read = (f: FormData) => Object.fromEntries(f);
 const done = () => revalidatePath("/", "layout");
 
