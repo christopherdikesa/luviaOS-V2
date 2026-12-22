@@ -1,4 +1,3 @@
-import { requireUser } from "@/lib/supabase";
 import { Place } from "@/components/Place";
 import { Dates } from "@/components/Dates";
 import { Results, type Result } from "@/components/Results";
@@ -19,11 +18,10 @@ async function search(q: Q): Promise<Result[]> {
   return (json.data ?? []).flatMap(h => {
     const offers = (h.roomTypes ?? []).filter(r => r.offerRetailRate).sort((a, b) => a.offerRetailRate!.amount - b.offerRetailRate!.amount);
     const o = offers[0];
-    return o ? [{ id: o.offerId, title: names.get(h.hotelId)?.name ?? h.hotelId, image: names.get(h.hotelId)?.main_photo, href: `/hotels/${h.hotelId}?${new URLSearchParams(q as Record<string, string>)}`, detail: `${o.rates?.[0]?.name ?? "Chambre"}, ${o.rates?.[0]?.boardName ?? ""}, ${q.checkin} au ${q.checkout}`, price: o.offerRetailRate!.amount, currency: o.offerRetailRate!.currency }] : [];
+    return o ? [{ id: o.offerId, title: names.get(h.hotelId)?.name ?? h.hotelId, image: names.get(h.hotelId)?.main_photo, href: "/hotels/" + h.hotelId + "?" + new URLSearchParams(q as Record<string, string>), detail: (o.rates?.[0]?.name ?? "Chambre") + ", " + (o.rates?.[0]?.boardName ?? "") + ", " + q.checkin + " au " + q.checkout, price: o.offerRetailRate!.amount, currency: o.offerRetailRate!.currency }] : [];
   }).sort((a, b) => a.price - b.price);
 }
 export default async function Page({ searchParams }: { searchParams: Promise<Q> }) {
-  await requireUser();
   const q = await searchParams;
   return <main className="page"><header><h1>Hôtels</h1></header>
     <form className="add search">
