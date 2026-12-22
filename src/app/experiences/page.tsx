@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/supabase";
 import { Results, type Result } from "@/components/Results";
 import { nuiteeRequest } from "@/lib/nuitee";
 export const dynamic = "force-dynamic";
@@ -12,6 +13,7 @@ async function search(q: Q): Promise<Result[]> {
   }] : []);
 }
 export default async function Page({ searchParams }: { searchParams: Promise<Q> }) {
+  await requireUser();
   const q = await searchParams;
   return <main className="page"><header><h1>Expériences</h1></header>
     <form className="add">
