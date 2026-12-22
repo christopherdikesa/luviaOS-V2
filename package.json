@@ -4,13 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev -H 127.0.0.1",
-    "build": "prisma generate && next build",
+    "build": "next build",
     "start": "next start -H 127.0.0.1",
-    "lint": "eslint .",
-    "db:push": "prisma db push",
-    "db:studio": "prisma studio",
-    "db:generate": "prisma generate",
-    "backup": "node scripts/backup.mjs"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
