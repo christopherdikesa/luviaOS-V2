@@ -1,33 +1,25 @@
 # LuviaOS
 
-LuviaOS is a Next.js travel-agency workspace backed by Supabase Auth and Postgres.
+LuviaOS is a single-workspace travel-agency operations prototype built with Next.js and Supabase.
 
 ## Stack
 - Next.js App Router + TypeScript
-- Supabase Auth (email/password) with HTTP-only cookies
-- Supabase Postgres Data API with row-level security
+- Supabase Postgres Data API using a publishable key
 - Server-side Nuitée integration boundary
+- No application login or user accounts in the current prototype
 
 ## Environment
 
 Copy `.env.example` to `.env.local` and set:
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://hanqcwxmlmklikeoybif.supabase.co
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 NUITEE_API_KEY=
 NUITEE_BASE_URL=https://api.liteapi.travel/v3.0
 ```
 
-The publishable key is not a secret. Do not add a Supabase service-role or secret key to this application. Database access uses the signed-in user's JWT and RLS.
-
-## Supabase Auth setup
-
-In Supabase Dashboard → Authentication → URL Configuration:
-- Set Site URL to the deployed LuviaOS URL.
-- Add the deployed LuviaOS URL and local development URL to Redirect URLs.
-
-Email/password signup is enabled by default. If email confirmation is enabled, a new user must confirm their email before signing in.
+The publishable key is public by design. Never place a Supabase service-role or secret key in `NEXT_PUBLIC_*` variables.
 
 ## Run locally
 
@@ -37,26 +29,26 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. Create an account on the login screen.
+Open http://localhost:3000.
 
 ## Database
 
-LuviaOS uses dedicated tables in the existing `luce agent` Supabase project:
+LuviaOS uses its own tables in the existing Supabase project:
 - `public.luviaos_customers`
 - `public.luviaos_quotes`
 - `public.luviaos_bookings`
 
-Each row has a `user_id` referencing `auth.users`. RLS policies restrict every operation to the authenticated owner. Quote acceptance is performed by an invoker-rights Postgres function so the quote update and booking creation are atomic.
+The current no-login prototype is a **single shared workspace**. Its three LuviaOS tables allow unauthenticated access through the publishable key so the prototype can be used without a sign-in screen. This is intentionally temporary and is **not suitable for real customer personal data or production use on a public URL**. Anyone who can reach the application can read and modify this workspace. Add authentication and tenant-level RLS before entering real customer records.
 
-The LuviaOS tables are separate from the other tables already present in the Supabase project. Existing tables were not altered.
+The migration `202612220002_single_workspace_no_auth.sql` changes only these three LuviaOS tables. It does not alter the other application's tables.
 
 ## Current integration status
 
-The Supabase data layer, authentication boundary, and customer/quote/booking screens are connected. Flight and hotel search still depend on the exact Nuitée API contract enabled for the account. The flight search route intentionally returns 501 until production access and payload are confirmed.
+Customer, quote, booking, dashboard, finance and search data use Supabase. Flight and hotel search still depend on the exact Nuitée API contract enabled for the account. The flight search route intentionally returns 501 until production access and the payload are confirmed.
 
 ## Security notes
 
 - Never expose Nuitée credentials in client code.
-- Never use Supabase service-role or secret keys in `NEXT_PUBLIC_*` variables.
-- Keep RLS enabled on all LuviaOS tables.
-- The existing project has four unrelated tables without RLS (`messages`, `pending_actions`, `artifacts`, `luce_users`). They were not modified because their access policies belong to the other application using this project.
+- Never use Supabase service-role or secret keys in the browser.
+- Keep real customer data out of this no-login prototype.
+- Restore authentication and per-agency RLS before production use.
