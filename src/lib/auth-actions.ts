@@ -27,6 +27,8 @@ async function saveSession(data: { access_token?: string; refresh_token?: string
 export async function signIn(form: FormData) {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
+  const requestedNext = String(form.get("next") ?? "/");
+  const next = requestedNext.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/";
   if (!email || password.length < 8) redirect("/login?error=credentials");
   const { url, key } = config();
   const response = await fetch(`${url}/auth/v1/token?grant_type=password`, {
@@ -35,7 +37,7 @@ export async function signIn(form: FormData) {
   });
   const data = await response.json();
   if (!response.ok || !await saveSession(data)) redirect("/login?error=invalid");
-  redirect("/");
+  redirect(next);
 }
 
 export async function signUp(form: FormData) {
