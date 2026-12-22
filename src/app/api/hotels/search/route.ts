@@ -1,4 +1,3 @@
-import { getCurrentUser } from "@/lib/supabase";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -10,12 +9,8 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
-  if (!await getCurrentUser()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const input = schema.parse(await request.json());
-    // TODO: map this normalized input to the exact hotel-search request
-    // documented/enabled for your Nuitée account before enabling live searches.
-    // This route intentionally does not invent a provider endpoint or payload.
     return NextResponse.json({
       error: "Nuitée hotel-search adapter is not mapped yet.",
       received: input,

@@ -1,4 +1,3 @@
-import { requireUser } from "@/lib/supabase";
 import { Place } from "@/components/Place";
 import { Dates } from "@/components/Dates";
 import { Results, type Result } from "@/components/Results";
@@ -17,16 +16,15 @@ async function search(q: Q): Promise<Result[]> {
     if (!o || !s.length) return [];
     return [{
       id: o.offerId,
-      title: `${from} – ${to}${q.back ? " aller-retour" : ""}, ${[...new Set(s.map(x => x.carrier?.marketingName))].join(" / ")}`,
-      detail: `${q.date}${q.back ? " au " + q.back : ""}, ${s.length} segment(s)`,
-      leg: (() => { const out = q.back ? s.slice(0, s.findIndex(x => x.destinationCode === to) + 1 || s.length) : s, last = out[out.length - 1]; return { airline: [...new Set(out.map(x => x.carrier?.marketingName))].join(" / "), dep: out[0].departureTime.slice(11, 16), from: out[0].originCode, arr: last.arrivalTime?.slice(11, 16) ?? "—", to: last.destinationCode, stops: out.length === 1 ? "Direct" : `${out.length - 1} escale(s)` }; })(),
-      more: s.map(x => `${x.carrier?.marketingName ?? ""} ${x.flight?.marketingNumber ?? ""} : départ ${x.originCode} ${x.departureTime.slice(0, 16).replace("T", " ")}, arrivée ${x.destinationCode} ${x.arrivalTime?.slice(0, 16).replace("T", " ") ?? "non communiquée"}`),
+      title: from + " – " + to + (q.back ? " aller-retour" : "") + ", " + [...new Set(s.map(x => x.carrier?.marketingName))].join(" / "),
+      detail: q.date + (q.back ? " au " + q.back : "") + ", " + s.length + " segment(s)",
+      leg: (() => { const out = q.back ? s.slice(0, s.findIndex(x => x.destinationCode === to) + 1 || s.length) : s, last = out[out.length - 1]; return { airline: [...new Set(out.map(x => x.carrier?.marketingName))].join(" / "), dep: out[0].departureTime.slice(11, 16), from: out[0].originCode, arr: last.arrivalTime?.slice(11, 16) ?? "—", to: last.destinationCode, stops: out.length === 1 ? "Direct" : (out.length - 1) + " escale(s)" }; })(),
+      more: s.map(x => (x.carrier?.marketingName ?? "") + " " + (x.flight?.marketingNumber ?? "") + " : départ " + x.originCode + " " + x.departureTime.slice(0, 16).replace("T", " ") + ", arrivée " + x.destinationCode + " " + (x.arrivalTime?.slice(0, 16).replace("T", " ") ?? "non communiquée")),
       price: o.pricing.display.total, currency: o.pricing.display.currency,
     }];
   }).sort((a, b) => a.price - b.price).slice(0, 30);
 }
 export default async function Page({ searchParams }: { searchParams: Promise<Q> }) {
-  await requireUser();
   const q = await searchParams;
   return <main className="page"><header><h1>Vols</h1></header>
     <form className="add search">

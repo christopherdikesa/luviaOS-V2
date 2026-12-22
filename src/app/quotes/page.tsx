@@ -1,14 +1,13 @@
 import { acceptQuote, addQuote, setQuoteStatus } from "@/lib/actions";
-import { requireUser, selectRows } from "@/lib/supabase";
+import { selectRows } from "@/lib/supabase";
 import { labels, money } from "@/lib/format";
 export const dynamic = "force-dynamic";
 type Customer = { id: string; full_name: string };
 type Quote = { id: string; reference: string; title: string; status: string; currency: string; total_cents: number; cost_cents: number; customer: Customer | null };
 export default async function Page() {
-  const user = await requireUser();
   const [rows, customers] = await Promise.all([
-    selectRows<Quote>("luviaos_quotes", { user_id: `eq.${user.id}`, select: "*,customer:luviaos_customers(id,full_name)", order: "created_at.desc", limit: "100" }),
-    selectRows<Customer>("luviaos_customers", { user_id: `eq.${user.id}`, select: "id,full_name", order: "full_name.asc" }),
+    selectRows<Quote>("luviaos_quotes", { select: "*,customer:luviaos_customers(id,full_name)", order: "created_at.desc", limit: "100" }),
+    selectRows<Customer>("luviaos_customers", { select: "id,full_name", order: "full_name.asc" }),
   ]);
   return <main className="page">
     <header><h1>Devis</h1></header>

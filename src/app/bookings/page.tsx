@@ -1,12 +1,11 @@
 import { setBookingStatus } from "@/lib/actions";
-import { requireUser, selectRows } from "@/lib/supabase";
+import { selectRows } from "@/lib/supabase";
 import { labels, money } from "@/lib/format";
 export const dynamic = "force-dynamic";
 type Booking = { id: string; reference: string; status: string; total_cents: number; cost_cents: number; currency: string; created_at: string; customer: { full_name: string } | null };
 export default async function Page() {
-  const user = await requireUser();
   const rows = await selectRows<Booking>("luviaos_bookings", {
-    user_id: `eq.${user.id}`, select: "*,customer:luviaos_customers(full_name)", order: "created_at.desc", limit: "100",
+    select: "*,customer:luviaos_customers(full_name)", order: "created_at.desc", limit: "100",
   });
   return <main className="page">
     <header><h1>Réservations</h1></header>
