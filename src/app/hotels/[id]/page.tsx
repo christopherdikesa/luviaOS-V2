@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { nuiteeRequest } from "@/lib/nuitee";
-import { prisma } from "@/lib/prisma";
+import { requireUser, selectRows } from "@/lib/supabase";
 import { QuoteForm } from "@/components/Results";
 import { money } from "@/lib/format";
 export const dynamic = "force-dynamic";
 type H = { name: string; address?: string; city?: string; starRating?: number; hotelDescription?: string; hotelImages?: { url: string }[]; hotelFacilities?: string[]; checkinCheckoutTimes?: { checkin?: string; checkout?: string } };
 type R = { data?: { roomTypes?: { offerId: string; offerRetailRate?: { amount: number; currency: string }; rates?: { name?: string; boardName?: string; cancellationPolicies?: { refundableTag?: string } }[] }[] }[] };
+type Customer = { id: string; full_name: string };
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string>> }) {
-  const { id } = await params, q = await searchParams;
+  const { id } = await params, q = await searchParams, user = await requireUser();
   const [info, rates, customers] = await Promise.all([
     nuiteeRequest<{ data: H }>(`/data/hotel?hotelId=${encodeURIComponent(id)}`).catch(() => null),
     nuiteeRequest<R>("/hotels/rates", { hotelIds: [id], checkin: q.checkin, checkout: q.checkout, occupancies: [{ adults: Number(q.adults) }], guestNationality: q.nat?.toUpperCase(), currency: q.currency, timeout: 10 }).catch(() => null),
-    prisma.customer.findMany({ orderBy: { fullName: "asc" } }),
+    selectRows<Customer>("luviaos_customers", { user_id: `eq.${user.id}`, select: "id,full_name", order: "full_name.asc" }),
   ]);
   const h = info?.data;
   const back = <Link href={`/hotels?${new URLSearchParams(q)}`}>Retour aux résultats</Link>;
