@@ -47,7 +47,7 @@ export async function POST(request: Request) {
       const tools = await getToolkitTools(toolkit);
       const candidates = tools.filter(tool => {
         const slug = String(tool.slug ?? "").toUpperCase();
-        return /(SEND|CREATE).*EMAIL/.test(slug) || /(SEND).*MESSAGE/.test(slug);
+        return /SEND.*(EMAIL|MESSAGE)/.test(slug) || /EMAIL.*SEND/.test(slug);
       });
       const tool = candidates.find(candidate => {
         try { mapSendArguments(candidate, { recipient, subject, body: message }); return true; } catch { return false; }
