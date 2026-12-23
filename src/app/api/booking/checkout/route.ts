@@ -7,8 +7,8 @@ import { getPosSecureRecord, savePosSecureRecord, updatePosSecureStatus } from "
 
 export const dynamic = "force-dynamic";
 type Product = "FLIGHT" | "HOTEL";
-type Guest = { firstName:string; lastName:string; birthday?:string; gender?:string; nationality?:string; documentType?:"passport"; documentNumber?:string; documentExpiry?:string; documentIssueCountry?:string; passengerType?:number };
-type Checkout = { product:Product; offerId:string; prebookId:string; transactionId:string; secretKey:string; guest:Guest; passengers:Guest[]; contact:{email:string;phoneCountryCode:string;phoneNumber:string}; finalPrice?:number; currency?:string; title:string; detail:string; initialPrice:number; bookingId?:string };
+type Guest = { firstName:string; lastName:string; birthday?:string; gender?:string; nationality?:string; documentType?:"passport"; documentNumber?:string; documentExpiry?:string; documentIssueCountry?:string; passengerType?:number; occupancyNumber?:number };
+type Checkout = { product:Product; offerId:string; prebookId:string; transactionId:string; secretKey:string; guest:Guest; passengers:Guest[]; hotelGuests:Guest[]; contact:{email:string;phoneCountryCode:string;phoneNumber:string}; finalPrice?:number; currency?:string; title:string; detail:string; initialPrice:number; bookingId?:string };
 const jsonError=(message:string,status=400)=>NextResponse.json({error:message},{status});
 async function hotelBookRequest<T>(path:string,body?:unknown):Promise<T>{
  const key=process.env.NUITEE_API_KEY||process.env.LITEAPI_KEY;
@@ -32,10 +32,12 @@ export async function POST(request:Request){
    const offerId=String(body.offerId??"").trim();
    const guest=body.guest as Guest|undefined;
    const passengers=(Array.isArray(body.passengers)?body.passengers:[guest]).filter(Boolean) as Guest[];
+   const hotelGuests=(Array.isArray(body.hotelGuests)?body.hotelGuests:[guest]).filter(Boolean) as Guest[];
    const contact=body.contact as Checkout["contact"]|undefined;
    if(!["FLIGHT","HOTEL"].includes(product)||!offerId)return jsonError("Offre invalide ou manquante.");
    if(!guest?.firstName||!guest.lastName||!contact?.email||!contact.phoneCountryCode||!contact.phoneNumber)return jsonError("Identité et coordonnées du client obligatoires.");
    if(product==="FLIGHT"&&(!passengers.length||passengers.some(p=>!p.firstName||!p.lastName||!p.birthday||!p.gender||!p.nationality||!p.documentNumber||!p.documentExpiry||!p.documentIssueCountry||![0,1,2].includes(Number(p.passengerType)))))return jsonError("Chaque passager aérien doit avoir son identité et son document de voyage complets.");
+   if(product==="HOTEL"&&(!hotelGuests.length||hotelGuests.some(p=>!p.firstName||!p.lastName||!p.occupancyNumber)))return jsonError("Le nom de chaque voyageur et sa chambre sont obligatoires.");
    let prebook:Record<string,unknown>;
    if(product==="FLIGHT"){
     await nuiteeRequest("/flights/verify",{offerId});
@@ -56,7 +58,7 @@ export async function POST(request:Request){
    const parsedPrice=Number(prebookData.price??prebookData.sellingPriceToUser??display.total);
    const finalPrice=Number.isFinite(parsedPrice)&&parsedPrice>0?parsedPrice:undefined;
    const finalCurrency=String(prebookData.currency??display.currency??body.currency??"").toUpperCase();
-   const payload:Checkout={product,offerId,prebookId,transactionId,secretKey,guest,passengers,contact,finalPrice,currency:finalCurrency,title:String(body.title??"").slice(0,240),detail:String(body.detail??"").slice(0,500),initialPrice:Number(body.price??0)};
+   const payload:Checkout={product,offerId,prebookId,transactionId,secretKey,guest,passengers,hotelGuests,contact,finalPrice,currency:finalCurrency,title:String(body.title??"").slice(0,240),detail:String(body.detail??"").slice(0,500),initialPrice:Number(body.price??0)};
    await savePosSecureRecord(sessionId,"BOOKING_CHECKOUT",payload,"PREBOOKED");
    return NextResponse.json({sessionId,prebookId,transactionId,clientSecret:secretKey,publishableKey:prebookData.publishableKey??null,expiresAt:prebookData.reservationExpiresAt??null,finalPrice,finalCurrency,prebook:prebookData});
   }
@@ -70,7 +72,7 @@ export async function POST(request:Request){
    if(String(body.transactionId??"")!==payload.transactionId||body.paymentConfirmed!==true)return jsonError("Le paiement n’a pas été confirmé pour cette pré-réservation.",402);
    const booking=payload.product==="FLIGHT"
     ? await nuiteeRequest<Record<string,unknown>>("/flights/bookings",{prebookId:payload.prebookId,clientReference:"LUVIAOS-"+sessionId,payment:{method:"TRANSACTION_ID",transactionId:payload.transactionId}})
-    : await hotelBookRequest<Record<string,unknown>>("/rates/book",{prebookId:payload.prebookId,clientReference:"LUVIAOS-"+sessionId,holder:{firstName:payload.guest.firstName,lastName:payload.guest.lastName,email:payload.contact.email},guests:[{occupancyNumber:1,firstName:payload.guest.firstName,lastName:payload.guest.lastName,email:payload.contact.email}],payment:{method:"TRANSACTION_ID",transactionId:payload.transactionId}});
+    : await hotelBookRequest<Record<string,unknown>>("/rates/book",{prebookId:payload.prebookId,clientReference:"LUVIAOS-"+sessionId,holder:{firstName:payload.guest.firstName,lastName:payload.guest.lastName,email:payload.contact.email,phone:payload.contact.phoneCountryCode+payload.contact.phoneNumber},guests:payload.hotelGuests.map(person=>({occupancyNumber:person.occupancyNumber,firstName:person.firstName,lastName:person.lastName,email:payload.contact.email})),payment:{method:"TRANSACTION_ID",transactionId:payload.transactionId}});
    const bookingEnvelope=booking.data;
    const bookingData=(Array.isArray(bookingEnvelope)?bookingEnvelope[0]:bookingEnvelope&&typeof bookingEnvelope==="object"?bookingEnvelope:booking) as Record<string,unknown>;
    const bookingId=String(bookingData.bookingId??bookingData.id??booking.bookingId??"");
