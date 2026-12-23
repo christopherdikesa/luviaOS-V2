@@ -151,3 +151,114 @@ mark{display:inline-block;background:#eef0f4;color:var(--ink);border-radius:20px
 @media(max-width:650px){.hotel-search-form{padding:11px}.hotel-search-main{grid-template-columns:1fr}.hotel-panel-heading{display:grid;gap:2px}.hotel-search-secondary{display:grid;grid-template-columns:1fr 1fr}.hotel-search-secondary>.hotel-checkbox{grid-column:1/-1}.hotel-quick-filters{gap:10px}.hotel-results-heading{display:grid;gap:2px}.hotel-result-main{grid-template-columns:100px minmax(0,1fr);gap:10px;padding:9px}.hotel-result-image,.hotel-result-placeholder{width:100px;height:110px}.hotel-result-footer{align-items:flex-end}.hotel-result-footer strong{font-size:16px}.hotel-stay-summary{display:grid}.hotel-stay-summary span+span{border-left:0;padding-left:0}}
 
 .hotel-facility-search{width:min(420px,100%);height:34px;margin:6px 0}
+
+/* Price calendar workspace */
+.price-calendar-page .pc-page-heading{align-items:flex-start;margin-bottom:18px}
+.pc-page-heading p{margin:5px 0 0;color:var(--muted);max-width:720px}
+.pc-eyebrow{display:flex;align-items:center;gap:6px;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.09em;margin-bottom:7px}
+.pc-search-panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pc-tabs{display:flex;gap:5px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fcfbfe}
+.pc-tabs button{display:flex;align-items:center;gap:7px;height:35px;padding:0 13px;border:1px solid transparent;background:transparent;color:var(--muted);font-weight:700}
+.pc-tabs button.active{color:var(--accent);background:#f1ecfd;border-color:#e5dafd}
+.pc-form{padding:18px 18px 14px}
+.pc-form-heading,.pc-results-heading,.pc-result-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pc-form-heading h2,.pc-results-heading h2{font-size:15px;margin:0}
+.pc-form-heading p{font-size:12px;color:var(--muted);margin:4px 0 14px}
+.pc-count{background:#f3f1f8;color:var(--muted);padding:4px 9px;border-radius:20px;font-size:11px;white-space:nowrap}
+.pc-city-list{display:grid;gap:8px}
+.pc-city-row{display:grid;grid-template-columns:minmax(180px,1fr) 100px 34px;gap:9px;align-items:end}
+.pc-city-row label,.pc-fields-row label,.pc-flight-route label{display:grid;gap:5px;color:var(--muted);font-size:11px;font-weight:700}
+.pc-city-row input,.pc-fields-row input,.pc-fields-row select,.pc-flight-route input{width:100%;height:38px}
+.pc-city-row input,.pc-fields-row input,.pc-flight-route input{background:#fff}
+.pc-remove{display:grid;place-items:center;width:34px;height:38px;border:1px solid var(--line);background:#fff;color:var(--muted)}
+.pc-add{display:inline-flex;align-items:center;gap:6px;margin-top:10px;height:32px;padding:0 10px;border:1px dashed #cfc7dc;color:var(--accent);background:#fff;font-size:11px;font-weight:700}
+.pc-add:disabled{opacity:.45}
+.pc-fields-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:15px}
+.pc-hint{display:flex;align-items:center;gap:6px;margin:12px 0 0;color:var(--muted);font-size:11px}
+.pc-hint svg{flex-shrink:0}
+.pc-actions{display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--line);background:#fcfbfe}
+.pc-actions>span{font-size:11px;color:var(--muted)}
+.pc-submit{display:inline-flex;align-items:center;gap:9px;height:38px;padding:0 14px;border:0}
+.pc-submit:disabled{opacity:.7}
+.pc-spinner,.int-spin{width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:pc-spin .7s linear infinite}
+@keyframes pc-spin{to{transform:rotate(360deg)}}
+.pc-flight-route{grid-template-columns:150px minmax(0,1fr);align-items:start}
+.pc-airport-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+.pc-destination-input{display:flex;gap:5px}
+.pc-destination-input input{flex:1;min-width:0}
+.pc-destination-input .pc-remove{height:38px;min-width:34px}
+.pc-results{margin-top:22px}
+.pc-results-heading{align-items:flex-end;margin-bottom:12px}
+.pc-results-heading>span{font-size:11px;color:var(--muted)}
+.pc-result-card{margin-bottom:12px;padding:15px 16px;background:#fff;border:1px solid var(--line);border-radius:11px}
+.pc-result-top{align-items:center;margin-bottom:12px}
+.pc-result-top h3{font-size:15px;margin:0 0 3px}
+.pc-result-top h3 small{display:inline-block;margin-left:8px;color:var(--muted);font-size:10px;font-weight:600}
+.pc-result-top>div:first-child>span{color:var(--muted);font-size:10px}
+.pc-best-price{text-align:right;display:grid;gap:0}
+.pc-best-price small{font-size:10px;color:var(--muted)}
+.pc-best-price strong{font-size:18px;color:var(--accent)}
+.pc-calendar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:7px}
+.pc-calendar-cell{min-width:0;display:grid;gap:5px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pc-calendar-cell>span{font-size:10px;text-transform:capitalize;color:var(--muted)}
+.pc-calendar-cell>strong{font-size:14px}
+.pc-calendar-cell>small{font-size:9px;color:var(--muted)}
+.pc-calendar-cell[data-best=true]{border-color:#b8a1ed;background:#f6f2ff}
+.pc-calendar-cell i{display:flex;align-items:center;gap:3px;color:var(--accent);font-size:9px;font-style:normal;font-weight:800}
+.pc-destination-error{margin:6px 0 10px;padding:8px 10px;background:#fff6e9;border-radius:7px;color:#965b12;font-size:11px}
+.pc-disclaimer{margin:12px 0 0;color:var(--muted);font-size:10px;line-height:1.55}
+.pc-empty{padding:14px;color:var(--muted);font-size:12px}
+.pc-error{margin-top:12px;padding:11px 13px;border:1px solid #f0c9c9;background:#fff5f5;border-radius:8px;color:#9f3434;font-size:12px}
+
+/* Integrations workspace */
+.int-workspace{display:grid;gap:14px}
+.int-overview{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.int-overview-icon{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;border-radius:9px;background:#f1ecfd;color:var(--accent)}
+.int-overview-copy{display:grid;gap:2px;flex:1;min-width:0}
+.int-overview-copy strong{font-size:13px}
+.int-overview-copy span{font-size:11px;color:var(--muted)}
+.int-refresh{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;font-size:11px}
+.int-config-notice,.int-error{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid #ead6ad;border-radius:9px;background:#fffbef;color:#805b1b;font-size:12px}
+.int-config-notice>svg,.int-error>svg{flex-shrink:0;margin-top:1px}
+.int-config-notice p{margin:4px 0 5px}
+.int-config-notice a{display:inline-flex;align-items:center;gap:5px;color:#805b1b;font-weight:700;text-decoration:none}
+.int-config-notice code{padding:1px 4px;background:#f5e9cd;border-radius:3px}
+.int-error{align-items:center;border-color:#f0c9c9;background:#fff5f5;color:#9f3434}
+.int-error button{display:grid;place-items:center;margin-left:auto;width:24px;height:24px;padding:0;border:0;background:transparent;color:inherit}
+.int-toolbar{display:flex;align-items:center;gap:12px}
+.int-search{display:flex;align-items:center;gap:8px;height:36px;max-width:420px;flex:1;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--muted)}
+.int-search input{height:32px;flex:1;border:0;padding:0;outline:0;background:transparent}
+.int-provider-count{font-size:11px;color:var(--muted)}
+.int-categories{display:flex;gap:6px;overflow:auto;padding-bottom:2px}
+.int-categories button{display:flex;align-items:center;gap:6px;flex-shrink:0;height:31px;padding:0 10px;background:#fff;color:var(--muted);border:1px solid var(--line);font-size:11px}
+.int-categories button.active{background:#f1ecfd;border-color:#e4d9fa;color:var(--accent);font-weight:700}
+.int-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:12px}
+.int-card{display:flex;flex-direction:column;min-height:190px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.int-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.int-brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#f1ecfd;color:var(--accent);font-size:11px;font-weight:800}
+.int-status{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px}
+.int-status i{width:6px;height:6px;border-radius:50%;background:#a5a5b2}
+.int-status.connected{color:#16804a}
+.int-status.connected i{background:#20a65a}
+.int-status.pending{color:#9a650c}
+.int-status.pending i{background:#e0a328}
+.int-card h3{font-size:14px;margin:12px 0 3px}
+.int-card>p{font-size:11px;color:var(--muted);line-height:1.5;margin:0 0 12px;min-height:34px}
+.int-account-list{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.int-account-list span{display:flex;align-items:center;gap:4px;padding:3px 6px;background:#f0f9f3;border-radius:5px;color:#16804a;font-size:9px}
+.int-card-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.int-card-footer>span{text-transform:capitalize;color:var(--muted);font-size:9px}
+.int-connect,.int-manage{display:flex;align-items:center;gap:5px;height:30px;padding:0 9px;border:1px solid #ded2f7;background:#f6f2ff;color:var(--accent);font-size:10px;font-weight:700;white-space:nowrap}
+.int-manage{border-color:var(--line);background:#fff;color:var(--ink)}
+.int-connect:disabled,.int-manage:disabled{opacity:.5;cursor:not-allowed}
+.int-missing-config{display:block;margin-top:8px;color:#9a650c;font-size:9px}
+.int-loading,.int-empty{display:flex;align-items:center;justify-content:center;gap:8px;min-height:100px;color:var(--muted);font-size:12px}
+.int-footnote{display:flex;align-items:center;gap:6px;margin:0;color:var(--muted);font-size:10px}
+.int-footnote svg{flex-shrink:0;color:#16804a}
+@media(max-width:700px){
+  .pc-form{padding:14px 12px}.pc-city-row{grid-template-columns:minmax(0,1fr) 80px 32px;gap:6px}
+  .pc-flight-route{grid-template-columns:1fr}.pc-fields-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pc-results-heading{align-items:flex-start;display:grid;gap:3px}.pc-calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .int-overview{align-items:flex-start;flex-wrap:wrap}.int-overview-copy{flex-basis:calc(100% - 55px)}
+  .int-refresh{margin-left:52px}.int-categories{scrollbar-width:thin}
+}
