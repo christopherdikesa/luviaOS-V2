@@ -30,7 +30,7 @@ export async function HotelResults({ load }: { load: () => Promise<Loaded> }) {
   catch (error) {
     return <p className="notice" role="alert">{error instanceof Error ? error.message : "Recherche d'hôtels impossible."}</p>;
   }
-  if (!result.rows.length) return <p className="empty">Aucun hôtel avec des tarifs disponibles pour ces critères. Essayez d'élargir les dates ou de retirer quelques filtres.</p>;
+  if (!result.rows.length) return <p className="empty">Aucun hôtel avec des tarifs disponibles pour ces critères. Essayez d&apos;élargir les dates ou de retirer quelques filtres.</p>;
   const customers = await selectRows<Customer>("luviaos_customers", { select: "id,full_name", order: "full_name.asc" });
   return <section className="hotel-results">
     <div className="hotel-results-heading"><b>{result.rows.length} hébergements avec tarifs</b><span>Prix du séjour pour la configuration demandée.</span></div>
@@ -65,6 +65,6 @@ export async function HotelResults({ load }: { load: () => Promise<Loaded> }) {
         </article>;
       })}
     </div>
-    {result.hasMore && <div className="hotel-load-more"><Link className="btn" href={result.nextHref}>Charger plus d'hôtels</Link></div>}
+    {result.hasMore && <div className="hotel-load-more"><Link className="btn" href={result.nextHref}>Charger plus d&apos;hôtels</Link></div>}
   </section>;
 }
