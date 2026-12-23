@@ -219,6 +219,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Q> 
   return <main className="page">
     <header><h1>Recherche de vols</h1></header>
     <FlightSearchForm initial={initial}/>
-    {shouldSearch ? <Results load={() => search(q)}/> : <p className="empty">Choisissez le type de voyage, les aéroports, les dates et les voyageurs pour rechercher les tarifs en direct de Nuitée.</p>}
+    {shouldSearch ? <Results load={() => search(q)} passengerCount={initial.adults + initial.children + initial.infants}/> : <p className="empty">Choisissez le type de voyage, les aéroports, les dates et les voyageurs pour rechercher les tarifs en direct de Nuitée.</p>}
   </main>;
 }
