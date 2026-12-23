@@ -21,13 +21,13 @@ export type Result = {
 };
 type Customer = { id: string; full_name: string };
 
-export async function Results({ load }: { load: () => Promise<Result[]> }) {
+export async function Results({ load, passengerCount = 1 }: { load: () => Promise<Result[]>; passengerCount?: number }) {
   let rows: Result[];
   try { rows = await load(); }
   catch (e) { return <p className="notice" role="alert">{e instanceof Error ? e.message : "Recherche impossible."}</p>; }
   if (!rows.length) return <p className="empty">Aucune offre disponible pour cette recherche. Essayez d’autres dates ou vérifiez les paramètres du trajet.</p>;
   const customers = await selectRows<Customer>("luviaos_customers", { select: "id,full_name", order: "full_name.asc" });
-  return <FlightResultsClient rows={rows} customers={customers}/>;
+  return <FlightResultsClient rows={rows} customers={customers} passengerCount={passengerCount}/>;
 }
 
 export function QuoteForm({ r, customers }: { r: Result; customers: Customer[] }) {
