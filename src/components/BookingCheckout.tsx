@@ -55,6 +55,8 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
   const [clientSecret, setClientSecret] = useState("");
   const [stripeKey, setStripeKey] = useState(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "");
   const [bookingId, setBookingId] = useState("");
+  const [finalPrice, setFinalPrice] = useState<number | null>(null);
+  const [finalCurrency, setFinalCurrency] = useState(currency);
   const [bookingStatus, setBookingStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [stripeReady, setStripeReady] = useState(false);
@@ -134,11 +136,15 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
         offerId,
         guest,
         contact: { email, phoneCountryCode: phoneCode, phoneNumber: phone },
+        price,
+        currency,
       });
       setSessionId(String(result.sessionId));
       setTransactionId(String(result.transactionId));
       setClientSecret(String(result.clientSecret));
       setStripeKey(String(result.publishableKey ?? process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""));
+      setFinalPrice(typeof result.finalPrice === "number" ? result.finalPrice : null);
+      setFinalCurrency(String(result.finalCurrency ?? currency));
       setMessage("Offre confirmée temporairement. Le paiement doit être effectué avant expiration de la pré-réservation.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Pré-réservation impossible.");
@@ -202,8 +208,8 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
           lastName,
           title,
           detail,
-          price,
-          currency,
+          price: String(finalPrice ?? price),
+          currency: finalCurrency,
         }),
       });
       const result = await response.json() as { error?: string };
@@ -265,8 +271,8 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
           <h2>Votre sélection</h2>
           <b>{title}</b>
           <p>{detail}</p>
-          <div className="booking-total"><span>Prix affiché à la sélection</span><strong>{currency} {price}</strong></div>
-          <small>Le montant définitif est celui retourné par Nuitee lors de la pré-réservation.</small>
+          <div className="booking-total"><span>{finalPrice !== null ? "Prix final confirmé par Nuitee" : "Prix de l’offre sélectionnée"}</span><strong>{finalCurrency} {finalPrice !== null ? finalPrice.toFixed(2) : price}</strong></div>
+          <small>{finalPrice !== null ? "Ce montant provient de la pré-réservation fournisseur." : "Le montant définitif sera affiché après vérification de l’offre."}</small>
           {bookingId && bookingStatus.toUpperCase() === "CONFIRMED" && <div className="booking-voucher-actions">
             <button className="btn" type="button" onClick={() => window.print()}><FileDown size={16} /> Imprimer / PDF</button>
             <label>Envoyer la confirmation par email<input type="email" value={emailTo} onChange={event => setEmailTo(event.target.value)} placeholder="client@email.com" /></label>
@@ -283,7 +289,7 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
         <p>Contact : {email} · {phoneCode} {phone}</p>
         <p>Prestation : {title}</p>
         <p>Détails : {detail}</p>
-        <p>Montant affiché : {currency} {price}</p>
+        <p>Montant confirmé : {finalCurrency} {finalPrice !== null ? finalPrice.toFixed(2) : price}</p>
         <p>Statut : CONFIRMÉ</p>
         <small>Présentez cette confirmation au fournisseur. Les conditions applicables sont celles du tarif sélectionné.</small>
       </section>}
