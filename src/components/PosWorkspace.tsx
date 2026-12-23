@@ -36,18 +36,18 @@ function parseMrz(value: string): Partial<Passenger> | null {
   };
 }
 
-export function PosWorkspace({ customers }: { customers: Customer[] }) {
+export function PosWorkspace({ customers, initialOfferId = "", initialPrice = "", initialCurrency = "USD", initialTitle = "", initialOrigin = "", initialDestination = "", initialDepartureDate = "" }: { customers: Customer[]; initialOfferId?: string; initialPrice?: string; initialCurrency?: string; initialTitle?: string; initialOrigin?: string; initialDestination?: string; initialDepartureDate?: string }) {
   const [step, setStep] = useState(0);
   const [service, setService] = useState<"FLIGHT" | "HOTEL">("FLIGHT");
   const [customerId, setCustomerId] = useState("");
-  const [title, setTitle] = useState("");
-  const [origin, setOrigin] = useState("");
-  const [destination, setDestination] = useState("");
-  const [departureDate, setDepartureDate] = useState("");
+  const [title, setTitle] = useState(initialTitle);
+  const [origin, setOrigin] = useState(initialOrigin);
+  const [destination, setDestination] = useState(initialDestination);
+  const [departureDate, setDepartureDate] = useState(initialDepartureDate);
   const [returnDate, setReturnDate] = useState("");
-  const [currency, setCurrency] = useState("USD");
-  const [total, setTotal] = useState("");
-  const [cost, setCost] = useState("");
+  const [currency, setCurrency] = useState(initialCurrency);
+  const [total, setTotal] = useState(initialPrice);
+  const [cost, setCost] = useState(initialPrice);
   const [passengers, setPassengers] = useState<Passenger[]>([emptyPassenger()]);
   const [mrzText, setMrzText] = useState("");
   const [mrzMessage, setMrzMessage] = useState("");
@@ -138,7 +138,7 @@ export function PosWorkspace({ customers }: { customers: Customer[] }) {
           <label className="pos-wide">Référence de transaction / reçu<input value={paymentReference} onChange={e => setPaymentReference(e.target.value)} placeholder="Référence opérateur ou numéro du reçu"/></label>
         </div>
         <p className="pos-payment-note">La saisie espèces/virement est une déclaration manuelle, pas une transaction vérifiée. Stripe est utilisé dans le checkout Nuitee des vols. Carte hors Nuitee et Mobile Money restent désactivés.</p>
-        {service === "FLIGHT" && <NuiteeFlightCheckout passengers={passengers} customerEmail={selectedCustomer?.email ?? ""} customerPhone={selectedCustomer?.phone ?? ""}/>}
+        {service === "FLIGHT" && <NuiteeFlightCheckout passengers={passengers} customerEmail={selectedCustomer?.email ?? ""} customerPhone={selectedCustomer?.phone ?? ""} initialOfferId={initialOfferId}/>}
         <label className="pos-confirm"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/> Le client a vérifié et confirmé l&apos;orthographe des noms, les dates et la destination. J&apos;ai vérifié le paiement reçu.</label>
         {paidAmount > amount && <p className="pos-alert">Le montant reçu dépasse le total du dossier.</p>}
         <form action={createPosBooking} className="pos-actions">
