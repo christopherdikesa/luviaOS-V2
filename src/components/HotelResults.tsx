@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { selectRows } from "@/lib/supabase";
-import { money } from "@/lib/format";
 import { HotelResultsClient } from "@/components/HotelResultsClient";
 
 export type HotelResult = {
