@@ -189,9 +189,10 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
       const result = await post("book", { transactionId, paymentConfirmed: true });
       setBookingId(String(result.bookingId ?? ""));
       setBookingStatus(String(result.status ?? "PENDING_CONFIRMATION"));
-      setMessage(String(result.status ?? "PENDING_CONFIRMATION") === "CONFIRMED"
+      const providerMessage=String(result.status ?? "PENDING_CONFIRMATION") === "CONFIRMED"
         ? "Réservation confirmée. Votre voucher est prêt."
-        : "Paiement confirmé. Le fournisseur traite encore la réservation; le voucher sera disponible après confirmation.");
+        : "Paiement confirmé. Le fournisseur traite encore la réservation; le voucher sera disponible après confirmation.";
+      setMessage(result.internalBookingSaved===false ? providerMessage+" Attention : la réservation fournisseur existe, mais son enregistrement dans la liste interne a échoué." : providerMessage);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Paiement ou réservation impossible.");
     } finally {
