@@ -11,7 +11,7 @@ type Customer = { id: string; full_name: string };
 type SortMode = "price-asc" | "price-desc" | "stops-asc" | "duration-asc" | "departure-asc";
 const airlineName = (row: Result, code: string) => row.airlines?.find(item => item.code === code)?.name ?? code;
 
-export function FlightResultsClient({ rows, customers, passengerCount = 1 }: { rows: Result[]; customers: Customer[]; passengerCount?: number }) {
+export function FlightResultsClient({ rows, customers, passengerCount = 1, passengerTypes }: { rows: Result[]; customers: Customer[]; passengerCount?: number; passengerTypes?: number[] }) {
   const [sort, setSort] = useState<SortMode>("price-asc");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [maxPrice, setMaxPrice] = useState("");
@@ -50,7 +50,7 @@ export function FlightResultsClient({ rows, customers, passengerCount = 1 }: { r
   const toggleAirline = (code: string) => setAirlines(current => current.includes(code) ? current.filter(item => item !== code) : [...current, code]);
   const clearFilters = () => { setMaxPrice(""); setMaxStops("any"); setDeparture("any"); setAirlines([]); };
   const bookingHref = (row: Result) => {
-    const params = new URLSearchParams({ type: "FLIGHT", offerId: row.id, price: String(row.price), currency: row.currency, title: row.title, detail: row.detail, passengerCount: String(passengerCount) });
+    const params = new URLSearchParams({ type: "FLIGHT", offerId: row.id, price: String(row.price), currency: row.currency, title: row.title, detail: row.detail, passengerCount: String(passengerCount), passengerTypes: (passengerTypes ?? Array.from({length:passengerCount},()=>0)).join(",") });
     return "/booking/checkout?" + params.toString();
   };
   return <section className="interactive-results">
