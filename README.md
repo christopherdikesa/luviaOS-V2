@@ -60,7 +60,7 @@ The POS includes the following integration boundaries:
 - Notifications: Email uses Resend. WhatsApp uses Meta WhatsApp Cloud API. WhatsApp free-form messages require an eligible customer-service window; approved templates are needed outside it.
 - Mobile Money is deliberately not enabled yet. The payment boundary is kept separate so providers can be added later without treating a manual payment note as a verified transaction.
 
-Configure these server-side variables before enabling the integrations: `NUITEE_API_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `GOOGLE_VISION_API_KEY`, `RESEND_API_KEY`, `LUVIAOS_EMAIL_FROM`, `WHATSAPP_CLOUD_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `SUPABASE_SERVICE_ROLE_KEY`, `LUVIAOS_PII_ENCRYPTION_KEY`, and `LUVIAOS_INTEGRATIONS_ACCESS_TOKEN`. The integrations access token protects the POS API routes through an HttpOnly session cookie.
+Configure these server-side variables before enabling the integrations: `NUITEE_API_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `GOOGLE_VISION_API_KEY`, `RESEND_API_KEY`, `LUVIAOS_EMAIL_FROM`, `WHATSAPP_CLOUD_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`), `LUVIAOS_PII_ENCRYPTION_KEY`, and `LUVIAOS_INTEGRATIONS_ACCESS_TOKEN`. The integrations access token protects the POS API routes through an HttpOnly session cookie.
 
 The secure POS table denies access to `anon` and `authenticated` roles. Passenger and checkout payloads are encrypted with AES-256-GCM before being stored; the service-role key and encryption key must remain server-only. Generate a unique 32-byte encryption key and store it as base64 or 64-character hex. Never commit real keys to Git.
 
