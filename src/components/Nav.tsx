@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Plane, BedDouble, Star, Bus, Users, UserPlus, Contact, Mail, History, BarChart3, Settings, Search, Plus, Bell, CircleHelp } from "lucide-react";
+import { Home, Plane, BedDouble, Star, Bus, Users, UserPlus, Contact, Mail, History, BarChart3, Settings, Search, Plus, Bell, CircleHelp, CalendarRange, Plug } from "lucide-react";
 const groups = [
   ["", [["/", "Dashboard", Home]]],
   ["Bookings", [["/flights", "Vol", Plane], ["/hotels", "Hébergement", BedDouble], ["/experiences", "Expériences", Star], ["/transports", "Transports", Bus]]],
+  ["Intelligence & outils", [["/price-calendar", "Calendrier des prix", CalendarRange], ["/integrations", "Intégrations", Plug]]],
   ["CRM", [["/customers", "Clients", Users], ["/leads", "Leads", UserPlus], ["/contacts", "Contacts", Contact], ["/inbox", "Inbox / Messages", Mail], ["/history", "History / Historique", History], ["/finance", "Finance & Analytics", BarChart3], ["/settings", "Settings / Workspace", Settings]]],
 ] as const;
 const agency = process.env.NEXT_PUBLIC_AGENCY_NAME || "Votre agence";
