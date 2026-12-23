@@ -9,5 +9,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Q>}){
  const price=one(q.price),currency=one(q.currency).toUpperCase();
  if(!/^\d+(?:\.\d+)?$/.test(price)||!["USD","EUR","CDF"].includes(currency))notFound();
  const passengerCount=Math.max(1,Math.min(9,Number(one(q.passengerCount)||1)));
- return <BookingCheckout product={type as "FLIGHT"|"HOTEL"} passengerCount={passengerCount} offerId={offerId} title={one(q.title).slice(0,240)} detail={one(q.detail).slice(0,500)} price={price} currency={currency}/>;
+ const passengerTypes=one(q.passengerTypes).split(",").map(Number).filter(value=>[0,1,2].includes(value)).slice(0,passengerCount);
+ while(passengerTypes.length<passengerCount)passengerTypes.push(0);
+ return <BookingCheckout product={type as "FLIGHT"|"HOTEL"} passengerCount={passengerCount} passengerTypes={passengerTypes} offerId={offerId} title={one(q.title).slice(0,240)} detail={one(q.detail).slice(0,500)} price={price} currency={currency}/>;
 }
