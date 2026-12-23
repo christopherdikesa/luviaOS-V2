@@ -1,6 +1,6 @@
 import { selectRows } from "@/lib/supabase";
 import { quoteFromSearch } from "@/lib/actions";
-import { money } from "@/lib/format";
+import { FlightResultsClient } from "@/components/FlightResultsClient";
 
 export type AirlineResult = { code: string; name: string; logo?: string };
 export type Result = {
@@ -14,6 +14,10 @@ export type Result = {
   more?: string[];
   airlines?: AirlineResult[];
   leg?: { airline: string; dep: string; from: string; arr: string; to: string; stops: string };
+  airlineCodes?: string[];
+  stopsCount?: number;
+  durationMinutes?: number;
+  departureTimestamp?: number;
 };
 type Customer = { id: string; full_name: string };
 
@@ -23,25 +27,7 @@ export async function Results({ load }: { load: () => Promise<Result[]> }) {
   catch (e) { return <p className="notice" role="alert">{e instanceof Error ? e.message : "Recherche impossible."}</p>; }
   if (!rows.length) return <p className="empty">Aucune offre disponible pour cette recherche. Essayez d’autres dates ou vérifiez les paramètres du trajet.</p>;
   const customers = await selectRows<Customer>("luviaos_customers", { select: "id,full_name", order: "full_name.asc" });
-  return <ul className="list">{rows.map(r => <li key={r.id}><div>
-    {r.leg ? <>
-      <div className="flight-carriers">
-        <div className="flight-logos">{r.airlines?.map(airline => airline.logo
-          ? <img key={airline.code || airline.name} src={airline.logo} alt={airline.name} title={airline.name} loading="lazy"/>
-          : <span key={airline.code || airline.name} className="flight-logo-fallback" title={airline.name}>{airline.code || airline.name.slice(0, 2).toUpperCase()}</span>)}</div>
-        <span>{r.leg.airline}</span>
-      </div>
-      <div className="leg">
-        <span><b>{r.leg.dep}</b><small>{r.leg.from}</small></span>
-        <span><hr/><small>{r.leg.stops}</small></span>
-        <span><b>{r.leg.arr}</b><small>{r.leg.to}</small></span>
-      </div>
-      <b className="flight-title">{r.title}</b><span className="flight-detail">{r.detail}</span>
-    </> : <>{r.image && <img src={r.image} alt="" loading="lazy"/>}<b>{r.href ? <a href={r.href}>{r.title}</a> : r.title}</b><span>{r.detail}</span></>}
-    <em>{money(Math.round(r.price * 100), r.currency)}</em>
-    {r.more && <details><summary>Détail du trajet</summary><ol>{r.more.map(m => <li key={m}>{m}</li>)}</ol></details>}
-    <QuoteForm r={r} customers={customers}/>
-  </div></li>)}</ul>;
+  return <FlightResultsClient rows={rows} customers={customers}/>;
 }
 
 export function QuoteForm({ r, customers }: { r: Result; customers: Customer[] }) {

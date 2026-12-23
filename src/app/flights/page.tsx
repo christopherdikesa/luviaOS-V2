@@ -127,7 +127,7 @@ async function search(q: Q): Promise<Result[]> {
     const first = segments[0];
     const last = segments[segments.length - 1];
     const technicalStops = segments.reduce((total, segment) => total + (segment.stopCount ?? 0), 0);
-    const stops = Math.max(0, segments.length - 1) + technicalStops;
+    const stops = Math.max(0, segments.length - legs.length) + technicalStops;
     const route = legs.map(leg => leg.origin + " – " + leg.destination).join(" · ");
     const passengerSummary = [
       adults + (adults > 1 ? " adultes" : " adulte"),
@@ -143,6 +143,14 @@ async function search(q: Q): Promise<Result[]> {
       return airline + flightNo + " · " + routeName + " · départ " + dateTime(segment.departureTime) + " · arrivée " + dateTime(segment.arrivalTime) + (stopNames.length ? " · escale technique " + stopNames.join(", ") : "");
     });
 
+    const durationMinutes = segments.reduce((total, segment) => {
+      const start = Date.parse(segment.departureTime);
+      const end = Date.parse(segment.arrivalTime ?? "");
+      return Number.isFinite(start) && Number.isFinite(end) && end >= start
+        ? total + Math.round((end - start) / 60000)
+        : total;
+    }, 0);
+    const departureTimestamp = Date.parse(first.departureTime);
     return [{
       id: cheapest.offerId,
       title: route + " · " + (airlines.map(airline => airline.name).join(" / ") || "Vol disponible"),
@@ -156,11 +164,15 @@ async function search(q: Q): Promise<Result[]> {
         stops: stops === 0 ? "Direct" : stops + (stops > 1 ? " escales" : " escale"),
       },
       airlines,
+      airlineCodes: airlines.map(airline => airline.code).filter(Boolean),
+      stopsCount: stops,
+      durationMinutes: durationMinutes > 0 ? durationMinutes : undefined,
+      departureTimestamp: Number.isFinite(departureTimestamp) ? departureTimestamp : undefined,
       more,
       price,
       currency: resultCurrency,
     }];
-  }).sort((a, b) => a.price - b.price).slice(0, 30);
+  }).sort((a, b) => a.price - b.price);
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<Q> }) {
