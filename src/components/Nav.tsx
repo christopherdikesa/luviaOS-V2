@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Home, Plane, BedDouble, Star, Bus, Users, UserPlus, Contact, Mail, History, BarChart3, Settings, Search, Plus, Bell, CircleHelp, CalendarRange, Plug, Menu, X, PanelLeft, ChevronDown, SlidersHorizontal, Briefcase, Wrench } from "lucide-react";
 const groups = [
   ["", Home, [["/", "Tableau de bord", Home]]],
-  ["Réservations", Briefcase, [["/pos", "Point de vente", Briefcase], ["/flights", "Vols", Plane], ["/hotels", "Hébergement", BedDouble], ["/experiences", "Expériences", Star], ["/transports", "Transports", Bus]]],
+  ["Réservations", Briefcase, [["/flights", "Vols", Plane], ["/hotels", "Hébergement", BedDouble], ["/experiences", "Expériences", Star], ["/transports", "Transports", Bus]]],
   ["Outils", Wrench, [["/price-calendar", "Calendrier des prix", CalendarRange], ["/integrations", "Intégrations", Plug]]],
   ["Clients et agence", Users, [["/customers", "Clients", Users], ["/leads", "Prospects", UserPlus], ["/contacts", "Contacts", Contact], ["/inbox", "Messages", Mail], ["/calendar", "Agenda", CalendarRange], ["/history", "Historique", History], ["/finance", "Finances", BarChart3], ["/settings", "Réglages", Settings]]],
 ] as const;
