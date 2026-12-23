@@ -27,6 +27,9 @@ type HotelInfo = {
   rating?: number;
   starRating?: number;
   city?: string;
+  latitude?: number;
+  longitude?: number;
+  location?: { latitude?: number; longitude?: number };
 };
 type RatesResponse = { data?: HotelData[]; hotels?: HotelInfo[] };
 type Loaded = { rows: HotelResult[]; hasMore: boolean; nextHref: string };
@@ -40,6 +43,12 @@ const shiftDate = (value: string, offset: number) => {
   return date.toISOString().slice(0, 10);
 };
 const nightsBetween = (start: string, end: string) => Math.round((Date.parse(end + "T00:00:00Z") - Date.parse(start + "T00:00:00Z")) / 86400000);
+const distanceKm = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+  const radians = (degrees: number) => degrees * Math.PI / 180;
+  const dLat = radians(lat2 - lat1), dLon = radians(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
 
 function parseOccupancies(q: Q): Room[] {
   const count = Math.max(1, Math.min(8, Number(one(q.roomCount) || 1)));
@@ -104,7 +113,7 @@ async function search(q: Q): Promise<Loaded> {
   let searchLongitude = hasCoordinates ? longitude : NaN;
   let searchCity = one(q.placeCity);
   let searchCountry = one(q.placeCountry).toUpperCase();
-  if (semanticSearch && !hasCoordinates && placeId) {
+  if (!hasCoordinates && placeId) {
     const placeDetails = await nuiteeRequest<{ data?: { cityName?: string; city?: string; countryCode?: string; country?: { code?: string }; latitude?: number; longitude?: number; location?: { lat?: number; lng?: number; latitude?: number; longitude?: number }; geometry?: { location?: { lat?: number; lng?: number; latitude?: number; longitude?: number } } } }>("/data/places/" + encodeURIComponent(placeId) + "?language=fr").catch(() => null);
     const detail = placeDetails?.data;
     const location = detail?.location ?? detail?.geometry?.location ?? {};
@@ -203,6 +212,12 @@ async function search(q: Q): Promise<Loaded> {
       const resultSessionId = baseSessionId ? baseSessionId.slice(0, 25) + "-" + pair.checkin.replace(/-/g, "") + "-" + pair.checkout.replace(/-/g, "") : "";
       const params = detailsUrl(q, pair.checkin, pair.checkout, resultSessionId);
       const href = "/hotels/" + encodeURIComponent(hotelRates.hotelId) + "?" + params.toString();
+      const hotelLatitude = Number(hotel?.latitude ?? hotel?.location?.latitude);
+      const hotelLongitude = Number(hotel?.longitude ?? hotel?.location?.longitude);
+      const centerDistance = Number.isFinite(searchLatitude) && Number.isFinite(searchLongitude) &&
+        Number.isFinite(hotelLatitude) && Number.isFinite(hotelLongitude)
+        ? distanceKm(searchLatitude, searchLongitude, hotelLatitude, hotelLongitude)
+        : undefined;
       const hotelResult: HotelResult = {
         hotelId: hotelRates.hotelId,
         title: hotel?.name ?? hotelRates.hotelId,
@@ -210,6 +225,7 @@ async function search(q: Q): Promise<Loaded> {
         image: hotel?.main_photo,
         rating: typeof hotel?.rating === "number" ? hotel.rating : undefined,
         stars: typeof hotel?.starRating === "number" ? hotel.starRating : undefined,
+        distanceKm: centerDistance,
         roomName: rate?.name ?? "Chambre disponible",
         board: rate?.boardName ?? "",
         refundable: rate?.cancellationPolicies?.refundableTag === "RFN",
