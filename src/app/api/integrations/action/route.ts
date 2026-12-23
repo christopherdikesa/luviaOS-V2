@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { hasIntegrationSession } from "@/lib/integrations-auth";
-import { COMPOSIO_USER_ID, composio, executeComposioTool, getComposioItems, getToolkitTools, listConnectedAccounts } from "@/lib/composio";
+import { COMPOSIO_USER_ID, executeComposioTool, getToolkitTools, listConnectedAccounts } from "@/lib/composio";
 
 export const dynamic = "force-dynamic";
 
