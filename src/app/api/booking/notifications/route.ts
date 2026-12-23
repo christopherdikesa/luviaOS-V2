@@ -17,7 +17,8 @@ export async function POST(request:Request){
   const to=String(body.to??"").trim(),bookingId=String(body.bookingId??"").trim(),product=body.product;
   if(!to||!/^\S+@\S+\.\S+$/.test(to)||!bookingId||!["FLIGHT","HOTEL"].includes(String(product)))return NextResponse.json({error:"Adresse email, type de prestation ou référence manquante."},{status:400});
   const booking=product==="FLIGHT"?await nuiteeRequest<Record<string,unknown>>("/flights/bookings/"+encodeURIComponent(bookingId)):await hotelBooking(bookingId);
-  const data=(booking.data&&typeof booking.data==="object"?booking.data:booking) as Record<string,unknown>;
+  const envelope=booking.data;
+  const data=(Array.isArray(envelope)?envelope[0]:envelope&&typeof envelope==="object"?envelope:booking) as Record<string,unknown>;
   const status=String(data.status??booking.status??"").toUpperCase();
   if(status!=="CONFIRMED")return NextResponse.json({error:"Le fournisseur ne confirme pas encore cette réservation. Aucun voucher ne sera envoyé."},{status:409});
   const lines=[
