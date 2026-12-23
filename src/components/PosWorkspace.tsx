@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { createPosBooking } from "@/lib/actions";
+import { PassportPhotoOCR } from "@/components/PassportPhotoOCR";
+import { NuiteeFlightCheckout } from "@/components/NuiteeFlightCheckout";
 import { ArrowLeft, ArrowRight, Check, Clock3, FileText, Plane, Hotel, ScanText, ShieldAlert, ShoppingBag, Trash2, UserRound } from "lucide-react";
 
 type Customer = { id: string; full_name: string; phone: string | null; email: string | null };
@@ -34,18 +36,18 @@ function parseMrz(value: string): Partial<Passenger> | null {
   };
 }
 
-export function PosWorkspace({ customers }: { customers: Customer[] }) {
+export function PosWorkspace({ customers, initialOfferId = "", initialPrice = "", initialCurrency = "USD", initialTitle = "", initialOrigin = "", initialDestination = "", initialDepartureDate = "" }: { customers: Customer[]; initialOfferId?: string; initialPrice?: string; initialCurrency?: string; initialTitle?: string; initialOrigin?: string; initialDestination?: string; initialDepartureDate?: string }) {
   const [step, setStep] = useState(0);
   const [service, setService] = useState<"FLIGHT" | "HOTEL">("FLIGHT");
   const [customerId, setCustomerId] = useState("");
-  const [title, setTitle] = useState("");
-  const [origin, setOrigin] = useState("");
-  const [destination, setDestination] = useState("");
-  const [departureDate, setDepartureDate] = useState("");
+  const [title, setTitle] = useState(initialTitle);
+  const [origin, setOrigin] = useState(initialOrigin);
+  const [destination, setDestination] = useState(initialDestination);
+  const [departureDate, setDepartureDate] = useState(initialDepartureDate);
   const [returnDate, setReturnDate] = useState("");
-  const [currency, setCurrency] = useState("USD");
-  const [total, setTotal] = useState("");
-  const [cost, setCost] = useState("");
+  const [currency, setCurrency] = useState(initialCurrency);
+  const [total, setTotal] = useState(initialPrice);
+  const [cost, setCost] = useState(initialPrice);
   const [passengers, setPassengers] = useState<Passenger[]>([emptyPassenger()]);
   const [mrzText, setMrzText] = useState("");
   const [mrzMessage, setMrzMessage] = useState("");
@@ -114,6 +116,7 @@ export function PosWorkspace({ customers }: { customers: Customer[] }) {
         <div className="pos-panel-title"><div><span className="pos-eyebrow">ÉTAPE 2 / 3</span><h2>Passagers</h2><p>Les noms doivent correspondre exactement au document de voyage.</p></div><button type="button" className="pos-back" onClick={() => setStepSafe(0)}><ArrowLeft size={15}/> Retour</button></div>
         <label className="pos-customer">Client du dossier<select value={customerId} onChange={e => setCustomerId(e.target.value)} required><option value="">Sélectionner un client…</option>{customers.map(c => <option key={c.id} value={c.id}>{c.full_name}{c.phone ? " · " + c.phone : ""}</option>)}</select></label>
         <div className="pos-mrz"><div><ScanText size={18}/><div><b>Lecture MRZ</b><p>Collez les deux lignes de la zone lisible machine du passeport. Vérifiez toujours les données importées.</p></div></div><textarea value={mrzText} onChange={e => setMrzText(e.target.value)} placeholder={"P<UTOERIKSSON<<ANNA<MARIA...\nL898902C36UTO7408122F1204159..."} rows={2}/><button type="button" onClick={importMrz}>Importer les données MRZ</button>{mrzMessage && <small>{mrzMessage}</small>}</div>
+        <PassportPhotoOCR onText={setMrzText}/>
         {passengers.map((p, i) => <article className="pos-passenger" key={i}><header><b><UserRound size={16}/> Passager {i + 1}</b>{passengers.length > 1 && <button type="button" onClick={() => removePassenger(i)} aria-label="Supprimer"><Trash2 size={15}/></button>}</header><div className="pos-grid">
           <label>Prénom(s)<input autoComplete="off" value={p.firstName} onChange={e => updatePassenger(i, { firstName: cleanName(e.target.value) })} placeholder="JEAN PAUL" required/></label>
           <label>Nom<input autoComplete="off" value={p.lastName} onChange={e => updatePassenger(i, { lastName: cleanName(e.target.value) })} placeholder="DUPONT" required/></label>
@@ -130,12 +133,13 @@ export function PosWorkspace({ customers }: { customers: Customer[] }) {
         <div className="pos-panel-title"><div><span className="pos-eyebrow">ÉTAPE 3 / 3</span><h2>Paiement & validation</h2><p>Faites confirmer les informations par le client avant toute émission.</p></div><button type="button" className="pos-back" onClick={() => setStepSafe(1)}><ArrowLeft size={15}/> Retour</button></div>
         <div className="pos-mirror"><span className="pos-eyebrow">RÉCAPITULATIF CLIENT — À PRÉSENTER</span><h2>{passengers.map(fullName).join(" · ")}</h2><div><b>{origin} → {destination}</b><span>{departureDate}{returnDate ? " → " + returnDate : ""}</span></div><p>{title}</p></div>
         <div className="pos-grid">
-          <label>Mode de paiement<select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)}><option value="CASH">Espèces</option><option value="CARD">Carte (confirmation manuelle)</option><option value="MOBILE_MONEY">Mobile Money (confirmation manuelle)</option><option value="BANK_TRANSFER">Virement bancaire</option></select></label>
+          <label>Mode de paiement<select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)}><option value="CASH">Espèces</option><option value="CARD" disabled>Carte (Stripe via Nuitee pour vols uniquement)</option><option value="MOBILE_MONEY" disabled>Mobile Money (à venir — non activé)</option><option value="BANK_TRANSFER">Virement bancaire</option></select></label>
           <label>Montant effectivement reçu<input inputMode="decimal" value={paid} onChange={e => setPaid(e.target.value)} placeholder="0.00"/></label>
           <label className="pos-wide">Référence de transaction / reçu<input value={paymentReference} onChange={e => setPaymentReference(e.target.value)} placeholder="Référence opérateur ou numéro du reçu"/></label>
         </div>
-        <p className="pos-payment-note">Le mode, le montant reçu et la référence restent temporaires dans cet écran. Ils ne sont pas enregistrés : l'authentification et les connecteurs de paiement doivent être activés avant de stocker des données financières réelles.</p>
-        <label className="pos-confirm"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/> Le client a vérifié et confirmé l'orthographe des noms, les dates et la destination. J'ai vérifié le paiement reçu.</label>
+        <p className="pos-payment-note">Espèces/virement : déclaration manuelle uniquement. Le montant et la référence ne sont pas enregistrés comme transaction. Stripe est utilisé dans le checkout Nuitee des vols. Carte hors Nuitee et Mobile Money restent désactivés.</p>
+        {service === "FLIGHT" && <NuiteeFlightCheckout passengers={passengers} customerEmail={selectedCustomer?.email ?? ""} customerPhone={selectedCustomer?.phone ?? ""} initialOfferId={initialOfferId}/>}
+        <label className="pos-confirm"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/> Le client a vérifié et confirmé l&apos;orthographe des noms, les dates et la destination. J&apos;ai vérifié le paiement reçu.</label>
         {paidAmount > amount && <p className="pos-alert">Le montant reçu dépasse le total du dossier.</p>}
         <form action={createPosBooking} className="pos-actions">
           <input type="hidden" name="customerId" value={customerId}/><input type="hidden" name="title" value={title}/><input type="hidden" name="currency" value={currency}/>
