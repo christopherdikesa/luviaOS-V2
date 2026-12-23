@@ -31,13 +31,20 @@ export async function GET() {
     return NextResponse.json({ configured: false, integrations: catalog.map(item => ({ ...item, logo: "https://cdn.simpleicons.org/" + item.icon, connected: false, available: false, accounts: [] })) });
   }
   try {
-    const [authResponse, accountResponse, syncResponse] = await Promise.all([
+    const toolkitSlugs = catalog.map(item => item.toolkit).join(",");
+    const [authResponse, accountResponse, toolsResponse, syncResponse] = await Promise.all([
       composio<{ items?: Record<string, unknown>[] }>("/auth_configs?limit=200"),
       composio<{ items?: Record<string, unknown>[] }>("/connected_accounts?limit=200"),
+      composio<{ items?: Record<string, unknown>[] }>("/tools?" + new URLSearchParams({ toolkit_slug: toolkitSlugs, toolkit_versions: "latest", limit: "1000" }).toString()),
       integrationStore("list_sync_state", {}) as Promise<{ states?: Record<string, unknown>[] }>,
     ]);
     const authConfigs = getComposioItems(authResponse).filter(auth => auth.is_composio_managed === true);
     const accounts = getComposioItems(accountResponse).filter(account => account.user_id === COMPOSIO_USER_ID);
+    const toolkitLogos = new Map<string,string>();
+    for (const tool of getComposioItems(toolsResponse)) {
+      const toolkitInfo = tool.toolkit as { slug?: string; logo?: string } | undefined;
+      if (toolkitInfo?.slug && toolkitInfo.logo) toolkitLogos.set(toolkitInfo.slug.toLowerCase(), toolkitInfo.logo);
+    }
     const states = syncResponse.states ?? [];
     const integrations = catalog.map(item => {
       const config = authConfigs.find(auth =>
@@ -52,7 +59,7 @@ export async function GET() {
         status: String(account.status ?? "UNKNOWN").toUpperCase(),
         createdAt: String(account.created_at ?? account.createdAt ?? ""),
       }));
-      const logo = String(((config?.toolkit as { logo?: string } | undefined)?.logo) ?? ("https://cdn.simpleicons.org/" + item.icon));
+      const logo = String(((config?.toolkit as { logo?: string } | undefined)?.logo) ?? toolkitLogos.get(item.toolkit.toLowerCase()) ?? ("https://cdn.simpleicons.org/" + item.icon));
       const lastSync = states.filter(state => connected.some(account => account.id === state.connected_account_id))
         .sort((a,b) => String(b.last_synced_at ?? "").localeCompare(String(a.last_synced_at ?? "")))[0] ?? null;
       return {
@@ -79,10 +86,26 @@ export async function POST(request: Request) {
   if (!(await hasIntegrationSession())) return NextResponse.json({ error: "Accès au workspace requis." }, { status: 401 });
   if (!process.env.COMPOSIO_API_KEY) return NextResponse.json({ error: "COMPOSIO_API_KEY n’est pas configurée." }, { status: 503 });
   try {
-    const body = await request.json() as { toolkit?: string };
+    const body = await request.json() as { toolkit?: string; reauthorizeAccountId?: string };
     const toolkit = String(body.toolkit ?? "").trim().toLowerCase();
     const integration = catalog.find(item => item.toolkit === toolkit);
     if (!integration) return NextResponse.json({ error: "Intégration inconnue." }, { status: 400 });
+    const callbackUrl = new URL("/integrations?connected=1&toolkit=" + encodeURIComponent(toolkit), request.url).toString();
+    const reauthorizeAccountId = String(body.reauthorizeAccountId ?? "").trim();
+    if (reauthorizeAccountId) {
+      const accounts = getComposioItems(await composio<{ items?: Record<string, unknown>[] }>("/connected_accounts?limit=200"));
+      const account = accounts.find(item => String(item.id ?? item.nanoid ?? "") === reauthorizeAccountId && item.user_id === COMPOSIO_USER_ID);
+      if (!account) return NextResponse.json({ error: "Ce compte n’appartient pas à ce workspace." }, { status: 404 });
+      try {
+        const refreshed = await composio<{ redirect_url?: string }>("/connected_accounts/" + encodeURIComponent(reauthorizeAccountId) + "/refresh", {
+          method: "POST",
+          body: JSON.stringify({ redirect_url: callbackUrl }),
+        });
+        if (refreshed.redirect_url) return NextResponse.json({ redirectUrl: refreshed.redirect_url });
+      } catch {
+        // The legacy refresh endpoint can be unavailable. Fall back to a fresh Connect Link below.
+      }
+    }
     const configsQuery = new URLSearchParams({ toolkit_slug: toolkit, is_composio_managed: "true", limit: "50" });
     const configsResponse = await composio<{ items?: Record<string, unknown>[] }>("/auth_configs?" + configsQuery.toString());
     const authConfig = getComposioItems(configsResponse).find(config =>
@@ -92,7 +115,6 @@ export async function POST(request: Request) {
     if (!authConfig?.id) {
       return NextResponse.json({ error: "Aucune configuration d’authentification active n’a été trouvée pour " + integration.name + "." }, { status: 409 });
     }
-    const callbackUrl = new URL("/integrations?connected=1&toolkit=" + encodeURIComponent(toolkit), request.url).toString();
     const link = await composio<{ redirect_url?: string }>("/connected_accounts/link", {
       method: "POST",
       body: JSON.stringify({
