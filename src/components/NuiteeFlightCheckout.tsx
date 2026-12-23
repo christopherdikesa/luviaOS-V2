@@ -7,7 +7,7 @@ type StripeInstance={elements:()=>{create:(type:"card")=>StripeCard};confirmCard
 type StripeCard={mount:(selector:string)=>void;destroy:()=>void};
 type Passenger={firstName:string;lastName:string;dateOfBirth:string;passportNumber:string;passportExpiry:string};
 export function NuiteeFlightCheckout({passengers,customerEmail,customerPhone,initialOfferId = ""}:{passengers:Passenger[];customerEmail:string;customerPhone:string;initialOfferId?:string}) {
- const [offerId,setOfferId]=useState(""),[email,setEmail]=useState(""),[phoneCode,setPhoneCode]=useState("+243"),[phone,setPhone]=useState("");
+ const [offerId,setOfferId]=useState(initialOfferId),[email,setEmail]=useState(""),[phoneCode,setPhoneCode]=useState("+243"),[phone,setPhone]=useState("");
  const [nationality,setNationality]=useState(""),[gender,setGender]=useState(""),[issueCountry,setIssueCountry]=useState("");
  const [sessionId,setSessionId]=useState(""),[transactionId,setTransactionId]=useState(""),[clientSecret,setClientSecret]=useState("");
  const [status,setStatus]=useState(""),[verifiedPrice,setVerifiedPrice]=useState(""),[bookingStatus,setBookingStatus]=useState(""),[bookingId,setBookingId]=useState(""),[busy,setBusy]=useState(false);
