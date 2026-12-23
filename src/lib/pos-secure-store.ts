@@ -2,7 +2,7 @@ import "server-only";
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const serviceKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 function encryptionKey() {
   const raw = process.env.LUVIAOS_PII_ENCRYPTION_KEY ?? "";
   const key = /^[a-f0-9]{64}$/i.test(raw) ? Buffer.from(raw, "hex") : Buffer.from(raw, "base64");
@@ -24,7 +24,7 @@ export function decryptPosPayload<T>(value: string): T {
 async function db(path: string, init: RequestInit = {}) {
   if (!supabaseUrl || !serviceKey) throw new Error("Le stockage sécurisé POS exige SUPABASE_SERVICE_ROLE_KEY côté serveur.");
   const response = await fetch(supabaseUrl + "/rest/v1/" + path, {
-    ...init, headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey, "Content-Type": "application/json", Prefer: "return=representation", ...(init.headers ?? {}) },
+    ...init, headers: { apikey: serviceKey, ...(serviceKey.startsWith("sb_secret_") ? {} : { Authorization: "Bearer " + serviceKey }), "Content-Type": "application/json", Prefer: "return=representation", ...(init.headers ?? {}) },
     cache: "no-store",
   });
   const raw = await response.text();
