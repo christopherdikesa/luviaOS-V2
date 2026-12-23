@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { nuiteeRequest } from "@/lib/nuitee";
 import { selectRows } from "@/lib/supabase";
-import { QuoteForm } from "@/components/Results";
 import { money } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +24,6 @@ type RoomRate = {
   rates?: { name?: string; boardName?: string; cancellationPolicies?: { refundableTag?: string } }[];
 };
 type RatesResponse = { data?: { roomTypes?: RoomRate[] }[] };
-type Customer = { id: string; full_name: string };
 
 const one = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] ?? "" : value ?? "";
 const many = (value: string | string[] | undefined) => Array.isArray(value) ? value : value !== undefined ? [value] : [];
@@ -61,10 +59,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (one(q.loyaltyProgram)) body.loyaltyProgram = one(q.loyaltyProgram);
   if (one(q.loyaltyProgram) && one(q.loyaltyMembershipId)) body.loyaltyProgramDetails = [{ programId: one(q.loyaltyProgram), membershipId: one(q.loyaltyMembershipId) }];
 
-  const [info, rates, customers] = await Promise.all([
+  const [info, rates] = await Promise.all([
     nuiteeRequest<{ data: H }>("/data/hotel?hotelId=" + encodeURIComponent(id)).catch(() => null),
     invalidChildren ? Promise.resolve(null) : nuiteeRequest<RatesResponse>("/hotels/rates", body).catch(() => null),
-    selectRows<Customer>("luviaos_customers", { select: "id,full_name", order: "full_name.asc" }),
   ]);
   const hotel = info?.data;
   const backParams = new URLSearchParams();
@@ -107,7 +104,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <b>{rate?.name ?? "Chambre"}</b>
         <span>{rate?.boardName ?? "Repas selon tarif"} · {refundable ? "Annulation gratuite" : "Conditions d'annulation à vérifier"}</span>
         <em>{money(Math.round(price.amount * 100), price.currency)}</em>
-        <QuoteForm customers={customers} r={{ id: room.offerId, title: hotel.name, detail, price: price.amount, currency: price.currency }}/>
+        <Link className="btn" href={"/booking/checkout?" + new URLSearchParams({ type:"HOTEL", offerId:room.offerId, title:hotel.name, detail, price:String(price.amount), currency:price.currency }).toString()}>Réserver cette chambre</Link>
       </div></li>;
     })}
     {!rates.data?.[0]?.roomTypes?.length && <li className="empty">Aucune chambre disponible pour cette composition de voyageurs et ces dates.</li>}</ul> : <p className="notice">Tarifs indisponibles. Vérifiez les dates et la composition des chambres.</p>}
