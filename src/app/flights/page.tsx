@@ -143,6 +143,14 @@ async function search(q: Q): Promise<Result[]> {
       return airline + flightNo + " · " + routeName + " · départ " + dateTime(segment.departureTime) + " · arrivée " + dateTime(segment.arrivalTime) + (stopNames.length ? " · escale technique " + stopNames.join(", ") : "");
     });
 
+    const durationMinutes = segments.reduce((total, segment) => {
+      const start = Date.parse(segment.departureTime);
+      const end = Date.parse(segment.arrivalTime ?? "");
+      return Number.isFinite(start) && Number.isFinite(end) && end >= start
+        ? total + Math.round((end - start) / 60000)
+        : total;
+    }, 0);
+    const departureTimestamp = Date.parse(first.departureTime);
     return [{
       id: cheapest.offerId,
       title: route + " · " + (airlines.map(airline => airline.name).join(" / ") || "Vol disponible"),
@@ -156,6 +164,10 @@ async function search(q: Q): Promise<Result[]> {
         stops: stops === 0 ? "Direct" : stops + (stops > 1 ? " escales" : " escale"),
       },
       airlines,
+      airlineCodes: airlines.map(airline => airline.code).filter(Boolean),
+      stopsCount: stops,
+      durationMinutes: durationMinutes > 0 ? durationMinutes : undefined,
+      departureTimestamp: Number.isFinite(departureTimestamp) ? departureTimestamp : undefined,
       more,
       price,
       currency: resultCurrency,
