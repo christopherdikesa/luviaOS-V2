@@ -22,7 +22,7 @@ type Room = { adults: number; children: number[] };
 type RoomRate = {
   offerId: string;
   offerRetailRate?: { amount: number; currency: string };
-  rates?: { name?: string; boardName?: string; cancellationPolicies?: { refundableTag?: string }[] }[];
+  rates?: { name?: string; boardName?: string; cancellationPolicies?: { refundableTag?: string } }[];
 };
 type RatesResponse = { data?: { roomTypes?: RoomRate[] }[] };
 type Customer = { id: string; full_name: string };
@@ -92,7 +92,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       const price = room.offerRetailRate;
       const rate = room.rates?.[0];
       if (!price) return null;
-      const refundable = rate?.cancellationPolicies?.some(policy => policy.refundableTag === "RFN") ?? false;
+      const refundable = rate?.cancellationPolicies?.refundableTag === "RFN";
       const detail = [
         rate?.name ?? "Chambre",
         rate?.boardName ?? "Repas selon tarif",
