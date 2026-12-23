@@ -14,7 +14,8 @@ type StripeInstance = {
 };
 type StripeCard = { mount: (selector: string) => void; destroy: () => void };
 type Product = "FLIGHT" | "HOTEL";
-type Props = { product: Product; offerId: string; title: string; detail: string; price: string; currency: string };
+type ExtraPassenger = { firstName:string; lastName:string; dob:string; gender:string; nationality:string; passport:string; expiry:string; issueCountry:string };
+type Props = { product: Product; offerId: string; title: string; detail: string; price: string; currency: string; passengerCount:number; passengerTypes:number[] };
 
 const clean = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z '-]/g, "").trim().toUpperCase();
 
@@ -38,12 +39,13 @@ function parseMrz(text: string) {
   };
 }
 
-export function BookingCheckout({ product, offerId, title, detail, price, currency }: Props) {
+export function BookingCheckout({ product, offerId, title, detail, price, currency, passengerCount, passengerTypes }: Props) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phoneCode, setPhoneCode] = useState("+243");
   const [phone, setPhone] = useState("");
+  const [extraPassengers, setExtraPassengers] = useState<ExtraPassenger[]>(() => Array.from({length: product === "FLIGHT" ? Math.max(0, passengerCount - 1) : 0}, () => ({firstName:"",lastName:"",dob:"",gender:"",nationality:"CD",passport:"",expiry:"",issueCountry:"CD"})));
   const [dob, setDob] = useState("");
   const [gender, setGender] = useState("");
   const [nationality, setNationality] = useState("CD");
@@ -91,6 +93,8 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
     };
   }, [stripeKey, sessionId, clientSecret]);
 
+  const updateExtraPassenger = (index:number,key:keyof ExtraPassenger,value:string) => setExtraPassengers(current=>current.map((passenger,i)=>i===index?{...passenger,[key]:value}:passenger));
+
   const onPassportText = (text: string) => {
     const parsed = parseMrz(text);
     if (!parsed) {
@@ -126,17 +130,31 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
         birthday: dob,
         gender,
         nationality: nationality.toUpperCase(),
-        documentType: "passport",
+        documentType: "passport" as const,
         documentNumber: passport,
         documentExpiry: expiry,
         documentIssueCountry: issueCountry.toUpperCase(),
+        passengerType: passengerTypes[0] ?? 0,
       };
+      const passengers = [guest, ...extraPassengers.map((passenger,index)=>({
+        firstName:clean(passenger.firstName),
+        lastName:clean(passenger.lastName),
+        birthday:passenger.dob,
+        gender:passenger.gender,
+        nationality:passenger.nationality.toUpperCase(),
+        documentType:"passport" as const,
+        documentNumber:passenger.passport,
+        documentExpiry:passenger.expiry,
+        documentIssueCountry:passenger.issueCountry.toUpperCase(),
+        passengerType:passengerTypes[index+1] ?? 0,
+      }))];
       const result = await post("prebook", {
         product,
         offerId,
         title,
         detail,
         guest,
+        passengers: product === "FLIGHT" ? passengers : undefined,
         contact: { email, phoneCountryCode: phoneCode, phoneNumber: phone },
         price,
         currency,
@@ -225,7 +243,7 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
   }
 
   const shareText = encodeURIComponent("Réservation LuviaOS " + bookingId + " — " + title + " — " + detail);
-  const flightIdentityValid = product !== "FLIGHT" || Boolean(dob && gender && nationality && passport && expiry && issueCountry);
+  const flightIdentityValid = product !== "FLIGHT" || (Boolean(dob && gender && nationality && passport && expiry && issueCountry) && extraPassengers.every(passenger=>Boolean(passenger.firstName&&passenger.lastName&&passenger.dob&&passenger.gender&&passenger.nationality&&passenger.passport&&passenger.expiry&&passenger.issueCountry)));
 
   return (
     <main className="page booking-checkout">
@@ -252,6 +270,17 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
               <label>Numéro du passeport<input value={passport} onChange={event => setPassport(event.target.value.toUpperCase())} required /></label>
               <label>Expiration du passeport<input type="date" value={expiry} onChange={event => setExpiry(event.target.value)} required /></label>
               <label>Pays d&apos;émission (ISO 2)<input value={issueCountry} onChange={event => setIssueCountry(event.target.value.toUpperCase().slice(0, 2))} required /></label>
+              {extraPassengers.map((passenger,index)=><fieldset className="booking-passenger-extra" key={index}>
+                <legend>{passengerTypes[index+1]===1?"Enfant":passengerTypes[index+1]===2?"Bébé":"Voyageur"} {index+2}</legend>
+                <label>Prénom<input value={passenger.firstName} onChange={event=>updateExtraPassenger(index,"firstName",clean(event.target.value))} required/></label>
+                <label>Nom<input value={passenger.lastName} onChange={event=>updateExtraPassenger(index,"lastName",clean(event.target.value))} required/></label>
+                <label>Date de naissance<input type="date" value={passenger.dob} onChange={event=>updateExtraPassenger(index,"dob",event.target.value)} required/></label>
+                <label>Sexe<select value={passenger.gender} onChange={event=>updateExtraPassenger(index,"gender",event.target.value)} required><option value="">Sélectionner</option><option value="M">Masculin</option><option value="F">Féminin</option></select></label>
+                <label>Nationalité ISO 2<input value={passenger.nationality} onChange={event=>updateExtraPassenger(index,"nationality",event.target.value.toUpperCase().slice(0,2))} required/></label>
+                <label>Numéro du passeport<input value={passenger.passport} onChange={event=>updateExtraPassenger(index,"passport",event.target.value.toUpperCase())} required/></label>
+                <label>Expiration du passeport<input type="date" value={passenger.expiry} onChange={event=>updateExtraPassenger(index,"expiry",event.target.value)} required/></label>
+                <label>Pays d&apos;émission ISO 2<input value={passenger.issueCountry} onChange={event=>updateExtraPassenger(index,"issueCountry",event.target.value.toUpperCase().slice(0,2))} required/></label>
+              </fieldset>)}
             </>}
           </div>
           {message && <p className="notice" role="status">{message}</p>}
@@ -300,15 +329,15 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
         .booking-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:20px;align-items:start}
         .booking-form,.booking-summary{padding:22px;border:1px solid var(--border,#e5e7eb);border-radius:14px;background:var(--panel,#fff)}
         .booking-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
-        .booking-fields label,.booking-voucher-actions label{display:grid;gap:6px;font-size:13px}
-        .booking-fields input,.booking-fields select,.booking-voucher-actions input{min-width:0;padding:10px;border:1px solid #d7dce3;border-radius:8px;background:transparent;color:inherit}
+        .booking-fields label,.booking-voucher-actions label,.booking-passenger-extra label{display:grid;gap:6px;font-size:13px}.booking-passenger-extra{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border:1px solid #d7dce3;border-radius:10px;padding:14px}.booking-passenger-extra legend{font-weight:600;padding:0 6px}
+        .booking-fields input,.booking-fields select,.booking-voucher-actions input,.booking-passenger-extra input,.booking-passenger-extra select{min-width:0;padding:10px;border:1px solid #d7dce3;border-radius:8px;background:transparent;color:inherit}
         .booking-card-element{padding:14px;border:1px solid #d7dce3;border-radius:8px;margin:14px 0;min-height:42px}
         .booking-payment,.booking-confirmation{margin-top:24px;padding-top:20px;border-top:1px solid #e5e7eb}
         .booking-total{display:flex;justify-content:space-between;gap:12px;margin:20px 0;padding-top:14px;border-top:1px solid #e5e7eb}
         .booking-voucher-actions{display:grid;gap:10px;margin-top:18px}
         .booking-voucher-actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
         .booking-print-voucher{display:none;margin-top:20px;padding:24px}
-        @media(max-width:760px){.booking-layout{grid-template-columns:1fr}.booking-fields{grid-template-columns:1fr}}
+        @media(max-width:760px){.booking-layout{grid-template-columns:1fr}.booking-fields,.booking-passenger-extra{grid-template-columns:1fr}}
         @media print{body *{visibility:hidden!important}.booking-print-voucher,.booking-print-voucher *{visibility:visible!important}.booking-print-voucher{display:block!important;position:absolute;inset:0;width:100%;border:0!important;box-shadow:none!important}.booking-print-voucher p{margin:10px 0}}
       `}</style>
     </main>
