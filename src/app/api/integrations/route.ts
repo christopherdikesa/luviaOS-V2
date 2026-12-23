@@ -9,7 +9,8 @@ const catalog = [
   { id: "gmail", name: "Gmail", toolkit: "gmail", categories: ["inbox"], description: "E-mails entrants, réponses et suivi des conversations." },
   { id: "outlook", name: "Outlook", toolkit: "outlook", categories: ["inbox", "calendar"], description: "E-mails et calendrier Microsoft Outlook." },
   { id: "slack", name: "Slack", toolkit: "slack", categories: ["communication"], description: "Messages, canaux et conversations d’équipe." },
-  { id: "teams", name: "Microsoft 365", toolkit: "microsoft_365", categories: ["inbox", "contacts", "calendar", "communication", "management"], description: "Outlook, Teams, calendrier, contacts et fichiers Microsoft." },
+  { id: "teams", name: "Microsoft Teams", toolkit: "microsoft_teams", categories: ["communication", "inbox"], description: "Chats, canaux, réunions et collaboration Microsoft Teams." },
+  { id: "microsoft-365", name: "Microsoft 365", toolkit: "microsoft_365", categories: ["inbox", "contacts", "calendar", "communication", "management"], description: "Suite Microsoft Graph : Outlook, Teams, calendrier, contacts et fichiers." },
   { id: "whatsapp", name: "WhatsApp", toolkit: "whatsapp", categories: ["communication", "inbox"], description: "Conversations WhatsApp et échanges clients." },
   { id: "google-contacts", name: "Google Contacts", toolkit: "googlecontacts", categories: ["contacts"], description: "Carnet d’adresses et contacts Google." },
   { id: "google-calendar", name: "Google Calendar", toolkit: "googlecalendar", categories: ["calendar"], description: "Événements, disponibilités et rendez-vous." },
@@ -137,7 +138,7 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         auth_config_id: String(authConfig.id),
         user_id: userId,
-        alias: "luviaos-" + toolkit,
+        alias: "luviaos-" + toolkit + "-" + Date.now(),
         callback_url: callbackUrl,
       }),
     }) as { redirect_url?: string; link_token?: string };
