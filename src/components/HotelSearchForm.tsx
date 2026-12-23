@@ -22,6 +22,7 @@ export type HotelSearchInitial = HotelDestinationValue & {
   maxPrice: string;
   sortBy: string;
   flexDays: string;
+  sessionId: string;
   businessTrip: boolean;
   aiSearch: string;
   loyaltyProgram: string;
@@ -35,11 +36,19 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 export function HotelSearchForm({ initial }: { initial: HotelSearchInitial }) {
   const [rooms, setRooms] = useState<Room[]>(initial.occupancies.length ? initial.occupancies : [{ adults: 2, children: [] }]);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [sessionId, setSessionId] = useState(initial.sessionId || "");
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [facilitiesLoading, setFacilitiesLoading] = useState(false);
   const [facilitiesLoaded, setFacilitiesLoaded] = useState(false);
   const [recent, setRecent] = useState<{ label: string; href: string }[]>([]);
   const [recentOpen, setRecentOpen] = useState(false);
+
+  useEffect(() => {
+    if (!sessionId) {
+      const generated = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : "hotel-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      setSessionId(generated);
+    }
+  }, [sessionId]);
 
   useEffect(() => {
     try {
@@ -77,7 +86,7 @@ export function HotelSearchForm({ initial }: { initial: HotelSearchInitial }) {
       const data = new FormData(event.currentTarget);
       const params = new URLSearchParams();
       for (const [key, value] of data.entries()) {
-        if (key === "loyaltyMembershipId") continue;
+        if (key === "loyaltyMembershipId" || key === "sessionId") continue;
         params.append(key, String(value));
       }
       const label = String(data.get("placeLabel") || "Autour de moi") + " · " + String(data.get("checkin") || "") + " → " + String(data.get("checkout") || "");
@@ -97,6 +106,7 @@ export function HotelSearchForm({ initial }: { initial: HotelSearchInitial }) {
   return <form method="get" className="hotel-search-form" onSubmit={saveRecent}>
     <div className="hotel-search-main">
       <HotelDestination initial={initial}/>
+      <input type="hidden" name="sessionId" value={sessionId}/>
       <div className="hotel-date-field">
         <span className="hotel-field-label"><CalendarDays size={15}/> Dates du séjour</span>
         <Dates names={["checkin", "checkout"]} start={initial.checkin} end={initial.checkout} showNights/>
