@@ -57,10 +57,10 @@ export function NuiteeFlightCheckout({passengers,customerEmail,customerPhone}:{p
    <button type="button" className="pos-add-passenger" disabled={busy||!offerId.trim()} onClick={()=>void verify()}>1. Vérifier le tarif</button>
    <button type="button" className="pos-add-passenger" disabled={busy||!sessionId||!email||!phone||passengers.some(p=>!p.firstName||!p.lastName||!p.dateOfBirth||!p.passportNumber||!p.passportExpiry)} onClick={()=>void prebook()}>2. Pré-réserver</button>
   </div>
-  {clientSecret&&<div style={{marginTop:16}}>
+  <div style={{marginTop:16,display:clientSecret?"block":"none"}}>
    <div className="pos-eyebrow">PAIEMENT STRIPE</div><div id="nuitee-stripe-card" style={{padding:13,border:"1px solid #dfe4eb",borderRadius:8,marginTop:8}}/>
-   <button type="button" className="pos-add-passenger" style={{marginTop:10}} disabled={busy} onClick={()=>void payAndBook()}><CreditCard size={15}/> 3. Payer et demander l’émission</button>
-  </div>}
+   {clientSecret&&<button type="button" className="pos-add-passenger" style={{marginTop:10}} disabled={busy} onClick={()=>void payAndBook()}><CreditCard size={15}/> 3. Payer et demander l’émission</button>}
+  </div>
   {status&&<p className="pos-inline-note"><ShieldCheck size={15}/>{status}</p>}
   {bookingId&&<div style={{marginTop:12}}><button type="button" className="pos-add-passenger" disabled={busy} onClick={()=>void refreshStatus()}><RefreshCw size={15}/> Actualiser le statut du billet</button><small>Référence fournisseur : {bookingId} · Statut : {bookingStatus||"en attente"}</small></div>}
   {bookingId&&bookingStatus.toUpperCase()==="CONFIRMED"&&<PosNotifications email={customerEmail} phone={customerPhone} bookingReference={bookingId} message={"Votre réservation est confirmée. Référence : "+bookingId+". Merci d’avoir choisi votre agence."}/> }
