@@ -32,7 +32,7 @@ type RatesResponse = { data?: HotelData[]; hotels?: HotelInfo[] };
 type Loaded = { rows: HotelResult[]; hasMore: boolean; nextHref: string };
 
 const one = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] ?? "" : value ?? "";
-const many = (value: string | string[] | undefined) => Array.isArray(value) ? value : value ? [value] : [];
+const many = (value: string | string[] | undefined) => Array.isArray(value) ? value : value !== undefined ? [value] : [];
 const dateOk = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z")) && new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
 const shiftDate = (value: string, offset: number) => {
   const date = new Date(value + "T12:00:00Z");
