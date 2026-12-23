@@ -250,7 +250,7 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
           {!sessionId && <button className="btn" type="button" disabled={busy || !offerId || !firstName || !lastName || !email || !phone || !flightIdentityValid} onClick={() => void prebook()}>Vérifier et pré-réserver</button>}
           {sessionId && !bookingId && <section className="booking-payment">
             <h2>2. Paiement sécurisé</h2>
-            <p>Le fournisseur a confirmé temporairement l'offre. Payez le montant verrouillé par cette pré-réservation.</p>
+            <p>Le fournisseur a confirmé temporairement l&apos;offre. Payez le montant verrouillé par cette pré-réservation.</p>
             <div id="booking-stripe-card" className="booking-card-element" />
             <button className="btn" type="button" disabled={busy || !clientSecret || !stripeReady} onClick={() => void payAndBook()}><CreditCard size={16} /> Payer et confirmer la réservation</button>
           </section>}
