@@ -26,6 +26,7 @@ type HotelInfo = {
   address?: string;
   rating?: number;
   starRating?: number;
+  stars?: number;
   city?: string;
   latitude?: number;
   longitude?: number;
@@ -224,7 +225,7 @@ async function search(q: Q): Promise<Loaded> {
         address: [hotel?.address, hotel?.city].filter(Boolean).join(", "),
         image: hotel?.main_photo,
         rating: typeof hotel?.rating === "number" ? hotel.rating : undefined,
-        stars: typeof hotel?.starRating === "number" ? hotel.starRating : undefined,
+        stars: typeof (hotel?.starRating ?? hotel?.stars) === "number" ? (hotel?.starRating ?? hotel?.stars) : undefined,
         distanceKm: centerDistance,
         roomName: rate?.name ?? "Chambre disponible",
         board: rate?.boardName ?? "",
