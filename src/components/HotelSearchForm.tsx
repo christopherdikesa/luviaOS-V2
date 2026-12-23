@@ -40,6 +40,7 @@ export function HotelSearchForm({ initial }: { initial: HotelSearchInitial }) {
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [facilitiesLoading, setFacilitiesLoading] = useState(false);
   const [facilitiesLoaded, setFacilitiesLoaded] = useState(false);
+  const [facilityQuery, setFacilityQuery] = useState("");
   const [recent, setRecent] = useState<{ label: string; href: string }[]>([]);
   const [recentOpen, setRecentOpen] = useState(false);
 
@@ -215,7 +216,7 @@ export function HotelSearchForm({ initial }: { initial: HotelSearchInitial }) {
         <b>Équipements</b>
         {facilitiesLoading && <small>Chargement du catalogue Nuitée…</small>}
         {!facilitiesLoading && facilities.length === 0 && <small>Le catalogue d&apos;équipements n&apos;est pas disponible pour le moment.</small>}
-        {facilities.length > 0 && <div className="hotel-facility-list">{facilities.map(facility => <label key={facility.id} className="hotel-checkbox"><input type="checkbox" name="facility" value={facility.id} defaultChecked={initial.facilityIds.includes(facility.id)}/> {facility.name}</label>)}</div>}
+        {facilities.length > 0 && <><input className="hotel-facility-search" value={facilityQuery} onChange={event => setFacilityQuery(event.target.value)} placeholder="Rechercher : Wi-Fi, piscine, parking…" aria-label="Rechercher un équipement"/><div className="hotel-facility-list">{facilities.filter(facility => facility.name.toLocaleLowerCase("fr").includes(facilityQuery.trim().toLocaleLowerCase("fr"))).map(facility => <label key={facility.id} className="hotel-checkbox"><input type="checkbox" name="facility" value={facility.id} defaultChecked={initial.facilityIds.includes(facility.id)}/> {facility.name}</label>)}</div></>}
       </div>
     </details>
 

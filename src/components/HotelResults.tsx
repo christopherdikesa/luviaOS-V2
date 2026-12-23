@@ -50,7 +50,7 @@ export async function HotelResults({ load }: { load: () => Promise<Loaded> }) {
               <div className="hotel-result-title"><h2>{hotel.title}</h2>{hotel.stars ? <span>{hotel.stars} ★</span> : null}</div>
               {hotel.address && <p className="hotel-result-address">{hotel.address}</p>}
               <div className="hotel-result-badges">
-                {hotel.rating !== undefined && <mark>Note {hotel.rating.toFixed(1)}/5</mark>}
+                {hotel.rating !== undefined && <mark>Note {hotel.rating.toFixed(1)}</mark>}
                 {hotel.board && <mark>{hotel.board}</mark>}
                 {hotel.refundable && <mark>Annulation gratuite</mark>}
               </div>
