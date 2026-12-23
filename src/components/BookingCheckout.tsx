@@ -24,9 +24,9 @@ export function BookingCheckout({product,offerId,title,detail,price,currency}:Pr
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(""),[emailTo,setEmailTo]=useState("");
  const stripeRef=useRef<StripeInstance|null>(null),cardRef=useRef<StripeCard|null>(null);
  useEffect(()=>{
-  if(!stripeKey)return;
+  if(!stripeKey||!sessionId||!clientSecret)return;
   const mount=()=>{if(!window.Stripe||stripeRef.current)return;stripeRef.current=window.Stripe(stripeKey);cardRef.current=stripeRef.current.elements().create("card");cardRef.current.mount("#booking-stripe-card");};
   if(window.Stripe){mount();return;}
   const script=document.createElement("script");script.src="https://js.stripe.com/v3/";script.async=true;script.onload=mount;document.head.appendChild(script);
   return()=>{cardRef.current?.destroy();cardRef.current=null;};
- },[stripeKey]);
+ },[stripeKey,sessionId,clientSecret]);
