@@ -365,3 +365,45 @@ mark{display:inline-block;background:#eef0f4;color:var(--ink);border-radius:20px
 [data-nav=hover] .lv-panel:is(:hover,:focus-within){width:min(280px,85vw)}[data-drawer] .lv-nav{z-index:45}[data-drawer] .lv-panel{transform:none;visibility:visible}.lv-mobile{display:inline-flex}.lv-mode{display:none}.lv-link{min-height:46px}
 .top.lv-top{padding:0 8px;gap:6px}.room-gallery{grid-template-columns:1fr 1fr;grid-auto-rows:110px}.room-gallery a:first-child{grid-column:span 2;grid-row:span 1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Interactive hotel and flight result sorting + filter drawers */
+.interactive-results{position:relative;margin-top:18px}
+.results-toolbar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:11px 13px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.results-count{display:grid;gap:2px;margin-right:auto;align-self:center}
+.results-count strong{font-size:16px}
+.results-count span{font-size:11px;color:var(--muted)}
+.results-sort{display:grid;gap:4px;color:var(--muted);font-size:11px;font-weight:700}
+.results-sort select{min-width:205px;height:38px;padding:0 10px;background:#fff;border:1px solid var(--line);border-radius:7px;color:var(--ink);font:inherit;font-weight:500}
+.results-filter-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 13px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.results-filter-button:hover{border-color:#b8a1ed;background:#f8f5ff;color:var(--accent)}
+.results-drawer-backdrop{position:fixed;inset:0;z-index:90;border:0;background:rgba(20,20,43,.42);cursor:pointer}
+.results-drawer-backdrop[hidden]{display:none}
+.results-drawer{position:fixed;z-index:91;top:0;right:0;bottom:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(390px,100vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-12px 0 36px rgba(20,20,43,.16);transform:translateX(105%);visibility:hidden;transition:transform .22s ease,visibility .22s ease}
+.results-drawer[data-open]{transform:translateX(0);visibility:visible}
+.results-drawer-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.results-drawer-header h2{margin:0;font-size:17px}
+.results-drawer-header p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.results-drawer-header>button{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);cursor:pointer}
+.results-drawer-content{display:grid;align-content:start;gap:15px;overflow:auto;padding:18px}
+.results-drawer-content>label:not(.results-check){display:grid;gap:6px;color:var(--ink);font-size:12px;font-weight:700}
+.results-drawer-content input[type=number],.results-drawer-content select{width:100%;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-weight:400}
+.results-check{display:flex;align-items:center;gap:9px;color:var(--ink);font-size:12px}
+.results-check input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.results-airline-list{display:grid;gap:10px;margin:0;padding:12px;border:1px solid var(--line);border-radius:8px}
+.results-airline-list legend{padding:0 5px;font-size:12px;font-weight:700}
+.results-filter-note{margin:0;padding:10px;border-radius:7px;background:#f5f2fc;color:var(--muted);font-size:11px;line-height:1.5}
+.results-drawer-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-top:1px solid var(--line);background:#fcfbfe}
+.results-reset{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer}
+.results-drawer-footer .btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px}
+.search-quote-form{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.search-quote-form select{min-width:130px}
+@media(max-width:700px){
+ .results-toolbar{align-items:stretch;gap:9px}
+ .results-count{width:100%;margin:0}
+ .results-sort{flex:1;min-width:0}
+ .results-sort select{min-width:0;width:100%}
+ .results-filter-button{align-self:end}
+ .results-drawer{width:min(360px,100vw)}
+ .results-drawer-footer{padding-bottom:max(13px,env(safe-area-inset-bottom))}
+}
+
