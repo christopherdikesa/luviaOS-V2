@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import {
   Activity, AlertCircle, CalendarDays, CheckCircle2, Cloud, Contact, Inbox,
   LoaderCircle, LockKeyhole, Mail, Plus, RefreshCw, Send, ShieldCheck, Unplug, X
@@ -35,7 +34,6 @@ const categoryLabels: Record<string,string> = {
 const dateLabel = (value?: string | null) => value ? new Date(value).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" }) : "Date indisponible";
 
 export function IntegrationsWorkspace() {
-  const searchParams = useSearchParams();
   const [authorized,setAuthorized] = useState(false);
   const [checkingSession,setCheckingSession] = useState(true);
   const [accessCode,setAccessCode] = useState("");
@@ -49,7 +47,6 @@ export function IntegrationsWorkspace() {
   const [working,setWorking] = useState("");
   const [notice,setNotice] = useState<{kind:"success"|"error"|"info";text:string}|null>(null);
   const [records,setRecords] = useState<SyncedRecord[]>([]);
-  const [syncStates,setSyncStates] = useState<Array<Record<string,unknown>>>([]);
   const [recipient,setRecipient] = useState("");
   const [subject,setSubject] = useState("");
   const [message,setMessage] = useState("");
@@ -63,7 +60,6 @@ export function IntegrationsWorkspace() {
       if (response.status === 401) { setAuthorized(false); return; }
       if (!response.ok) throw new Error(data.error ?? "Impossible de charger les intégrations.");
       setSnapshot(data as Snapshot);
-      setSyncStates((data.syncStates ?? []) as Array<Record<string,unknown>>);
     } catch (error) {
       setNotice({kind:"error",text:error instanceof Error ? error.message : "Erreur de chargement."});
     } finally {
@@ -77,7 +73,6 @@ export function IntegrationsWorkspace() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Impossible de charger les données.");
       setRecords((data.records ?? []) as SyncedRecord[]);
-      setSyncStates((data.states ?? []) as Array<Record<string,unknown>>);
     } catch (error) {
       setNotice({kind:"error",text:error instanceof Error ? error.message : "Lecture des données impossible."});
     }
@@ -90,8 +85,9 @@ export function IntegrationsWorkspace() {
       if (!session.authorized) { setAuthorized(false); setLoading(false); return; }
       setAuthorized(true);
       await loadSnapshot();
-      if (searchParams.get("connected") === "1") {
-        const toolkit = searchParams.get("toolkit") ?? "";
+      const callbackParams = new URLSearchParams(window.location.search);
+      if (callbackParams.get("connected") === "1") {
+        const toolkit = callbackParams.get("toolkit") ?? "";
         setNotice({kind:"info",text:"Autorisation reçue. Vérification du compte et première synchronisation…"});
         let active = false;
         for (let attempt=0; attempt<6; attempt++) {
