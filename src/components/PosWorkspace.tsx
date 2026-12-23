@@ -138,7 +138,7 @@ export function PosWorkspace({ customers }: { customers: Customer[] }) {
           <label className="pos-wide">Référence de transaction / reçu<input value={paymentReference} onChange={e => setPaymentReference(e.target.value)} placeholder="Référence opérateur ou numéro du reçu"/></label>
         </div>
         <p className="pos-payment-note">Le mode, le montant reçu et la référence restent temporaires dans cet écran. Ils ne sont pas enregistrés : l'authentification et les connecteurs de paiement doivent être activés avant de stocker des données financières réelles.</p>
-        {service === "FLIGHT" && <NuiteeFlightCheckout passengers={passengers}/>}
+        {service === "FLIGHT" && <NuiteeFlightCheckout passengers={passengers} customerEmail={selectedCustomer?.email ?? ""} customerPhone={selectedCustomer?.phone ?? ""}/>}
         <label className="pos-confirm"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/> Le client a vérifié et confirmé l'orthographe des noms, les dates et la destination. J'ai vérifié le paiement reçu.</label>
         {paidAmount > amount && <p className="pos-alert">Le montant reçu dépasse le total du dossier.</p>}
         <form action={createPosBooking} className="pos-actions">
