@@ -327,3 +327,6 @@ mark{display:inline-block;background:#eef0f4;color:var(--ink);border-radius:20px
  .int-composer-heading{flex-wrap:wrap}
  .int-records-head{align-items:flex-start}
 }
+
+.int-module-action{display:inline-flex;align-items:center;width:max-content;margin-top:6px;padding:5px 9px;border:1px solid #ded2f7;border-radius:6px;background:#f6f2ff;color:var(--accent);font-size:10px;font-weight:700;text-decoration:none}
+.int-module-action:hover{background:#eee7ff}
