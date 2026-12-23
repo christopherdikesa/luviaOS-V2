@@ -15,11 +15,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Q> 
   return <main className="page pos-page"><PosWorkspace
     customers={customers}
     initialOfferId={one(query.offerId)}
-    initialPrice={/^\\d+(?:\\.\\d+)?$/.test(initialPrice) ? initialPrice : ""}
+    initialPrice={/^\d+(?:\.\d+)?$/.test(initialPrice) ? initialPrice : ""}
     initialCurrency={["USD","EUR","CDF"].includes(one(query.currency)) ? one(query.currency) : "USD"}
     initialTitle={one(query.title).slice(0,240)}
     initialOrigin={one(query.origin).slice(0,80)}
     initialDestination={one(query.destination).slice(0,80)}
-    initialDepartureDate={/^\\d{4}-\\d{2}-\\d{2}$/.test(initialDepartureDate) ? initialDepartureDate : ""}
+    initialDepartureDate={/^\d{4}-\d{2}-\d{2}$/.test(initialDepartureDate) ? initialDepartureDate : ""}
   /></main>;
 }
