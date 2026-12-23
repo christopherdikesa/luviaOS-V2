@@ -57,7 +57,7 @@ export function NuiteeFlightCheckout({passengers,customerEmail,customerPhone}:{p
    <button type="button" className="pos-add-passenger" disabled={busy||!offerId.trim()} onClick={()=>void verify()}>1. Vérifier le tarif</button>
    <button type="button" className="pos-add-passenger" disabled={busy||!sessionId||!email||!phone||passengers.some(p=>!p.firstName||!p.lastName||!p.dateOfBirth||!p.passportNumber||!p.passportExpiry)} onClick={()=>void prebook()}>2. Pré-réserver</button>
   </div>
-  <div style={{marginTop:16,display:clientSecret?"block":"none"}}>
+  <div style={{marginTop:16,display:"block"}}>
    <div className="pos-eyebrow">PAIEMENT STRIPE</div><div id="nuitee-stripe-card" style={{padding:13,border:"1px solid #dfe4eb",borderRadius:8,marginTop:8}}/>
    {clientSecret&&<button type="button" className="pos-add-passenger" style={{marginTop:10}} disabled={busy} onClick={()=>void payAndBook()}><CreditCard size={15}/> 3. Payer et demander l’émission</button>}
   </div>
