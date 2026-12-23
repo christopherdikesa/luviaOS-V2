@@ -28,6 +28,7 @@ type FlightResponse = {
     offers?: { pricing?: { display?: { total?: number; currency?: string } } }[];
   }[] }[];
 };
+type FlightLeg = { origin: string; destination: string; date: string; direction: "OUTBOUND" | "INBOUND" };
 type PriceCell = { date: string; returnDate?: string; price: number; currency: string; status?: string };
 type DestinationResult = {
   label: string;
@@ -47,8 +48,6 @@ const shiftDate = (date: string, offset: number) => {
   value.setUTCDate(value.getUTCDate() + offset);
   return value.toISOString().slice(0, 10);
 };
-
-const minimum = (values: number[]) => values.length ? Math.min(...values) : null;
 
 async function mapLimit<T, R>(items: T[], limit: number, work: (item: T) => Promise<R>): Promise<R[]> {
   const results = new Array<R>(items.length);
@@ -73,7 +72,7 @@ async function flightForDate(
   currency: string,
   country: string,
 ): Promise<PriceCell | null> {
-  const legs = [{ origin, destination, date, direction: "OUTBOUND" as const }];
+  const legs: FlightLeg[] = [{ origin, destination, date, direction: "OUTBOUND" }];
   if (returnDate) legs.push({ origin: destination, destination: origin, date: returnDate, direction: "INBOUND" as const });
   const response = await nuiteeRequest<FlightResponse>("/flights/rates", {
     legs, adults, currency, country, sort: { sortBy: "price", sortOrder: "asc" },
@@ -95,7 +94,7 @@ async function flightDestination(input: {
   adults: number; currency: string; country: string; flexDays: number;
 }): Promise<DestinationResult> {
   const { origin, destination, departureDate, returnDate, adults, currency, country, flexDays } = input;
-  const legs = [{ origin, destination, date: departureDate, direction: "OUTBOUND" as const }];
+  const legs: FlightLeg[] = [{ origin, destination, date: departureDate, direction: "OUTBOUND" }];
   if (returnDate) legs.push({ origin: destination, destination: origin, date: returnDate, direction: "INBOUND" as const });
   try {
     const matrix = await nuiteeRequest<MatrixResponse>("/flights/rates/matrix", {
@@ -117,7 +116,7 @@ async function flightDestination(input: {
       }];
     });
     if (cells.length) return { label: destination, code: destination, cells, source: "matrix" };
-    return { label: destination, code: destination, cells: [], source: "matrix", error: "La matrice n’a retourné aucun tarif pour cette période." };
+    throw new Error("La matrice n’a retourné aucun tarif pour cette période ; repli sur la recherche standard.");
   } catch (matrixError) {
     const message = matrixError instanceof Error ? matrixError.message : "Erreur de matrice";
     if (/401/.test(message)) return { label: destination, code: destination, cells: [], source: "matrix", error: message };
@@ -153,7 +152,7 @@ export async function POST(request: Request) {
       if (!cities.length || cities.length > 5) return NextResponse.json({ error: "Ajoutez entre 1 et 5 destinations." }, { status: 400 });
       if (!isDate(fromDate) || !isDate(toDate) || toDate <= fromDate) return NextResponse.json({ error: "La période choisie est invalide." }, { status: 400 });
       const today = new Date().toISOString().slice(0, 10);
-      const maxDate = shiftDate(today, 365);
+      const maxDate = shiftDate(today, 366);
       if (fromDate < today || toDate > maxDate) return NextResponse.json({ error: "Choisissez une période comprise entre aujourd’hui et les 12 prochains mois." }, { status: 400 });
       const destinations = await Promise.all(cities.map(async city => {
         const name = String(city.city ?? "").trim();
