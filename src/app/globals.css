@@ -43,3 +43,29 @@ mark{display:inline-block;background:#eef0f4;color:var(--ink);border-radius:20px
 .leg{display:grid;grid-template-columns:1.3fr auto 1.4fr auto;gap:18px;align-items:center;width:100%;text-align:center}.leg>:first-child{text-align:left}.leg b{min-width:0;font-size:18px}.leg small{display:block;color:var(--muted)}.leg hr{border:0;border-top:2px solid var(--line);margin:4px 0}
 @media(max-width:1100px){.grid{grid-template-columns:1fr}.grid .wide{grid-column:auto}}
 @media(max-width:900px){.side{width:58px}.who span,.side strong span{display:none}.top form{max-width:none;width:auto;flex:1;min-width:0}.top .btn,.top>a[aria-label]{display:none}.leg{grid-template-columns:1fr 1fr}}
+
+/* Flight search */
+.flight-search{display:block;align-items:initial}
+.flight-search-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end}
+.flight-search-top>label,.flight-search-top .place,.flight-segment>label{display:grid;gap:5px;color:var(--muted)}
+.flight-multicity{grid-column:1/-1;display:grid;gap:10px}
+.flight-segment{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:10px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fcfcfe}
+.flight-segment-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;color:var(--ink)}
+.flight-icon-button{display:grid;place-items:center;width:30px;height:30px;padding:0;color:#b42318}
+.flight-add-leg{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:max-content;padding:0 12px;color:var(--accent);border-color:#d6c9f4;background:#faf8ff}
+.flight-search-bottom{display:grid;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.flight-passengers,.flight-preferences{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.flight-passengers label,.flight-preferences label,.flight-ages label{display:grid;gap:5px;color:var(--muted)}
+.flight-ages{display:flex;flex-wrap:wrap;gap:10px 14px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.flight-ages legend{padding:0 5px;color:var(--ink);font-weight:700}
+.flight-ages label{min-width:130px}
+.flight-submit{display:inline-flex;align-items:center;gap:8px;width:max-content;margin-left:auto}
+.flight-carriers{width:100%;display:flex;align-items:center;gap:12px;color:var(--ink);font-weight:600}
+.flight-logos{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.flight-logos img{width:42px;height:34px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px}
+.flight-logo-fallback{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:6px;background:#f4f1fb;color:var(--accent);font-size:11px;font-weight:700}
+.flight-title{display:block;width:100%;font-size:14px}
+.flight-detail{display:block;width:100%;font-size:12px}
+.leg{grid-template-columns:auto minmax(80px,1fr) auto;max-width:430px;text-align:center}
+.leg b{font-size:19px}
+@media(max-width:700px){.flight-segment{grid-template-columns:1fr}.flight-segment-heading{grid-column:auto}.flight-submit{width:100%}.flight-carriers{align-items:flex-start}.flight-logos img{width:36px;height:30px}}
