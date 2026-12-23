@@ -140,7 +140,8 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
     setPassport(parsed.passportNumber);
     setDob(parsed.dateOfBirth);
     setExpiry(parsed.passportExpiry);
-    if (parsed.sex) setGender(parsed.sex);\n    setMessage("MRZ lue et chiffres de contrôle vérifiés. Vérifiez chaque donnée sur le passeport original.");
+    if (parsed.sex) setGender(parsed.sex);
+    setMessage("MRZ lue et chiffres de contrôle vérifiés. Vérifiez chaque donnée sur le passeport original.");
   };
 
   async function post(action: string, extra: Record<string, unknown> = {}) {
