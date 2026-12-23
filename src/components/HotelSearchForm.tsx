@@ -132,7 +132,7 @@ export function HotelSearchForm({ initial }: { initial: HotelSearchInitial }) {
             <input type="number" min={0} max={8} value={room.children.length} onChange={event => setChildCount(index, clamp(Number(event.target.value), 0, 8))}/>
           </label>
           {room.children.length > 0 && <div className="hotel-child-ages">
-            {room.children.map((age, childIndex) => <label key={childIndex}>Âge de l'enfant {childIndex + 1}
+            {room.children.map((age, childIndex) => <label key={childIndex}>Âge de l&apos;enfant {childIndex + 1}
               <select required value={age < 0 ? "" : age} onChange={event => setChildAge(index, childIndex, Number(event.target.value))}>
                 <option value="">Âge exact</option>
                 {Array.from({ length: 18 }, (_, years) => <option key={years} value={years}>{years === 0 ? "Moins d'un an" : years + " ans"}</option>)}
@@ -185,7 +185,7 @@ export function HotelSearchForm({ initial }: { initial: HotelSearchInitial }) {
             <option value="">Toutes les notes</option><option value="3">3/5 et plus</option><option value="3.5">3,5/5 et plus</option><option value="4">4/5 et plus</option><option value="4.5">4,5/5 et plus</option>
           </select>
         </label>
-        <label>Nombre minimum d'avis
+        <label>Nombre minimum d&apos;avis
           <select name="minReviewsCount" defaultValue={initial.minReviewsCount}>
             <option value="">Sans minimum</option><option value="10">10 avis</option><option value="50">50 avis</option><option value="100">100 avis</option><option value="500">500 avis</option>
           </select>
@@ -207,14 +207,14 @@ export function HotelSearchForm({ initial }: { initial: HotelSearchInitial }) {
       </div>
 
       <div className="hotel-star-filters">
-        <b>Catégorie de l'établissement</b>
+        <b>Catégorie de l&apos;établissement</b>
         {[3, 4, 5].map(star => <label key={star} className="hotel-checkbox"><input type="checkbox" name="starRating" value={star} defaultChecked={initial.starRating.includes(star)}/> {star} étoiles</label>)}
       </div>
 
       <div className="hotel-facilities-filter">
         <b>Équipements</b>
         {facilitiesLoading && <small>Chargement du catalogue Nuitée…</small>}
-        {!facilitiesLoading && facilities.length === 0 && <small>Le catalogue d'équipements n'est pas disponible pour le moment.</small>}
+        {!facilitiesLoading && facilities.length === 0 && <small>Le catalogue d&apos;équipements n&apos;est pas disponible pour le moment.</small>}
         {facilities.length > 0 && <div className="hotel-facility-list">{facilities.map(facility => <label key={facility.id} className="hotel-checkbox"><input type="checkbox" name="facility" value={facility.id} defaultChecked={initial.facilityIds.includes(facility.id)}/> {facility.name}</label>)}</div>}
       </div>
     </details>
