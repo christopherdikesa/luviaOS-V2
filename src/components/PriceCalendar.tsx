@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, CalendarDays, Check, ChevronDown, Clock3, Hotel, Plane, Plus, Search, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, Clock3, Hotel, Plane, Plus, Search, Sparkles, X } from "lucide-react";
 
 type PriceCell = { date: string; returnDate?: string; price: number; currency: string; status?: string };
 type Destination = {
