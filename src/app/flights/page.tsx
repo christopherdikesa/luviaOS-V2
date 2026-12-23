@@ -127,7 +127,7 @@ async function search(q: Q): Promise<Result[]> {
     const first = segments[0];
     const last = segments[segments.length - 1];
     const technicalStops = segments.reduce((total, segment) => total + (segment.stopCount ?? 0), 0);
-    const stops = Math.max(0, segments.length - 1) + technicalStops;
+    const stops = Math.max(0, segments.length - legs.length) + technicalStops;
     const route = legs.map(leg => leg.origin + " – " + leg.destination).join(" · ");
     const passengerSummary = [
       adults + (adults > 1 ? " adultes" : " adulte"),
