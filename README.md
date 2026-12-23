@@ -50,6 +50,22 @@ The migration `202612220002_single_workspace_no_auth.sql` changes only these thr
 - `/integrations` lists connectors by workflow category and starts hosted Composio authorization flows. Configure `COMPOSIO_API_KEY` server-side and create enabled auth configs for the toolkits you intend to use. `COMPOSIO_USER_ID` defaults to `luviaos-workspace` for this shared development workspace.
 - Customer, quote, booking, dashboard, finance and other agency data continue to use the existing Supabase integration.
 
+## POS checkout integrations
+
+The POS includes the following integration boundaries:
+
+- Passport photo OCR: Google Cloud Vision receives the selected image for text extraction. LuviaOS does not persist the uploaded image. The extracted text is parsed locally and must be checked against the original document.
+- Flight booking: Nuitee Connect flow is `verify → prebook → Stripe confirmation → bookings → status reconciliation`. The airline ticket is not shown as issued until Nuitee reports `CONFIRMED`.
+- Stripe: Nuitee creates the payment intent during prebook. The browser confirms the returned client secret with Stripe.js; the server then calls Nuitee bookings using the matching transaction ID. This is not a separate LuviaOS direct-charge integration.
+- Notifications: Email uses Resend. WhatsApp uses Meta WhatsApp Cloud API. WhatsApp free-form messages require an eligible customer-service window; approved templates are needed outside it.
+- Mobile Money is deliberately not enabled yet. The payment boundary is kept separate so providers can be added later without treating a manual payment note as a verified transaction.
+
+Configure these server-side variables before enabling the integrations: `NUITEE_API_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `GOOGLE_VISION_API_KEY`, `RESEND_API_KEY`, `LUVIAOS_EMAIL_FROM`, `WHATSAPP_CLOUD_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `SUPABASE_SERVICE_ROLE_KEY`, `LUVIAOS_PII_ENCRYPTION_KEY`, and `LUVIAOS_INTEGRATIONS_ACCESS_TOKEN`. The integrations access token protects the POS API routes through an HttpOnly session cookie.
+
+The secure POS table denies access to `anon` and `authenticated` roles. Passenger and checkout payloads are encrypted with AES-256-GCM before being stored; the service-role key and encryption key must remain server-only. Generate a unique 32-byte encryption key and store it as base64 or 64-character hex. Never commit real keys to Git.
+
+The secure checkout migration must be applied to Supabase before flight checkout can store sessions. This single-workspace password gate is a transitional control, not a replacement for per-agent/per-tenant Supabase Auth and tenant RLS. Do not use it as the final production identity model.
+
 ## Security notes
 
 - Never expose Nuitée credentials in client code.
