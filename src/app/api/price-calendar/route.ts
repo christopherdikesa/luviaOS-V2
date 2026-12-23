@@ -100,7 +100,7 @@ async function flightDestination(input: {
     const matrix = await nuiteeRequest<MatrixResponse>("/flights/rates/matrix", {
       legs, adults, currency, country, flexDays,
     });
-    const cells = (matrix.cells ?? []).flatMap((cell, index) => {
+    const cells = (matrix.cells ?? []).flatMap(cell => {
       if (typeof cell.price !== "number" || !Number.isFinite(cell.price)) return [];
       const outbound = cell.outboundDate ?? cell.departureDate ?? cell.date ??
         (typeof cell.outboundOffset === "number" ? shiftDate(departureDate, cell.outboundOffset) : "");
