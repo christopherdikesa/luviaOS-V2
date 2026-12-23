@@ -118,11 +118,14 @@ export async function POST(request: Request) {
     const integration = catalog.find(item => item.toolkit === toolkit);
     if (!integration) return NextResponse.json({ error: "Intégration inconnue." }, { status: 400 });
 
-    const configsUrl = new URL(API_BASE + "/auth_configs");
-    configsUrl.searchParams.set("toolkit_slug", toolkit);
-    configsUrl.searchParams.set("is_composio_managed", "true");
-    configsUrl.searchParams.set("limit", "50");
-    const configsResponse = await composio(configsUrl.pathname + configsUrl.search);
+    const configsQuery = new URLSearchParams({
+      toolkit_slug: toolkit,
+      is_composio_managed: "true",
+      limit: "50",
+    });
+    // composio() already prefixes API_BASE (/api/v3.1), so pass only
+    // the endpoint-relative path here to avoid duplicating the API version.
+    const configsResponse = await composio("/auth_configs?" + configsQuery.toString());
     const authConfig = getItems(configsResponse).find(config =>
       String((config.toolkit as { slug?: string } | undefined)?.slug ?? "").toLowerCase() === toolkit &&
       String(config.status ?? "ENABLED").toUpperCase() === "ENABLED",
