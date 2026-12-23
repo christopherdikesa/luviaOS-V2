@@ -29,7 +29,7 @@ export function NuiteeFlightCheckout({passengers,customerEmail,customerPhone}:{p
  async function verify(){setBusy(true);setStatus("Vérification du tarif…");try{const d=await post("verify",{offerId});setSessionId(String(d.sessionId));setStatus("Tarif vérifié. La pré-réservation peut être lancée.");}catch(e){setStatus(e instanceof Error?e.message:"Erreur.");}finally{setBusy(false);}}
  async function prebook(){setBusy(true);setStatus("Pré-réservation auprès du fournisseur…");try{
   const rows=passengers.map(p=>({passengerType:0,firstName:p.firstName,lastName:p.lastName,birthday:p.dateOfBirth,gender,nationality,documentType:"passport",documentNumber:p.passportNumber,documentExpiry:p.passportExpiry,documentIssueCountry:issueCountry}));
-  const d=await post("prebook",{passengers:rows,contact:{name:rows.map(p=>p.firstName+" "+p.lastName).join(" / "),email,phoneCountryCode:phoneCode,phoneNumber:phone}});
+  const d=await post("prebook",{passengers:rows,contact:{firstName:rows[0]?.firstName,lastName:rows[0]?.lastName,name:rows.map(p=>p.firstName+" "+p.lastName).join(" / "),email,phoneCountryCode:phoneCode,phoneNumber:phone}});
   setTransactionId(String(d.transactionId));setClientSecret(String(d.clientSecret));setStatus("Place réservée temporairement. Paiement Stripe prêt.");
  }catch(e){setStatus(e instanceof Error?e.message:"Erreur.");}finally{setBusy(false);}}
  async function payAndBook(){if(!stripeRef.current||!cardRef.current||!clientSecret){setStatus("Stripe n’est pas configuré ou le formulaire carte n’est pas prêt.");return;}
