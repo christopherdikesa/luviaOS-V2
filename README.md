@@ -17,6 +17,8 @@ NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 NUITEE_API_KEY=
 NUITEE_BASE_URL=https://api.liteapi.travel/v3.0
+COMPOSIO_API_KEY=
+COMPOSIO_USER_ID=luviaos-workspace
 ```
 
 The publishable key is public by design. Never place a Supabase service-role or secret key in `NEXT_PUBLIC_*` variables.
@@ -44,7 +46,9 @@ The migration `202612220002_single_workspace_no_auth.sql` changes only these thr
 
 ## Current integration status
 
-Customer, quote, booking, dashboard, finance and search data use Supabase. Flight and hotel search still depend on the exact Nuitée API contract enabled for the account. The flight search route intentionally returns 501 until production access and the payload are confirmed.
+- `/price-calendar` compares city-level hotel price indices and flexible-date flight prices across destinations. Hotel figures are indicative city averages per night, not bookable availability. Flight comparisons use the flexible-date matrix when the account is enabled; otherwise they fall back to standard live rate searches.
+- `/integrations` lists connectors by workflow category and starts hosted Composio authorization flows. Configure `COMPOSIO_API_KEY` server-side and create enabled auth configs for the toolkits you intend to use. `COMPOSIO_USER_ID` defaults to `luviaos-workspace` for this shared development workspace.
+- Customer, quote, booking, dashboard, finance and other agency data continue to use the existing Supabase integration.
 
 ## Security notes
 
