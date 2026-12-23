@@ -89,7 +89,7 @@ export function PassportPhotoOCR({ onText }: { onText: (text: string) => void })
         <UploadCloud size={18} />
         <div>
           <b>Importer une photo de passeport</b>
-          <p>Lecture de la zone MRZ directement dans votre navigateur. La photo n'est pas envoyée à LuviaOS.</p>
+          <p>Lecture de la zone MRZ directement dans votre navigateur. La photo n&apos;est pas envoyée à LuviaOS.</p>
         </div>
       </div>
       <label className="pos-add-passenger" style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 10 }}>
