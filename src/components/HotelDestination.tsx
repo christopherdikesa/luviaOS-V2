@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Crosshair, MapPin, Search } from "lucide-react";
+import { Crosshair, MapPin } from "lucide-react";
 
 export type HotelDestinationValue = {
   place: string;
