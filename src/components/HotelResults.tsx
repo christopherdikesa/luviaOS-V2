@@ -31,5 +31,5 @@ export async function HotelResults({ load }: { load: () => Promise<Loaded> }) {
   }
   if (!result.rows.length) return <p className="empty">Aucun hôtel avec des tarifs disponibles pour ces critères. Essayez d&apos;élargir les dates ou de retirer quelques filtres.</p>;
   const customers = await selectRows<Customer>("luviaos_customers", { select: "id,full_name", order: "full_name.asc" });
-  return <HotelResultsClient rows={result.rows} customers={customers}/>;
+  return <HotelResultsClient rows={result.rows} customers={customers} hasMore={result.hasMore} nextHref={result.nextHref}/>;
 }
