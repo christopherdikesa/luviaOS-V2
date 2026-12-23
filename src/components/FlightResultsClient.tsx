@@ -57,7 +57,7 @@ export function FlightResultsClient({ rows, customers }: { rows: Result[]; custo
           <option value="price-asc">Moins cher → plus cher</option>
           <option value="price-desc">Plus cher → moins cher</option>
           <option value="stops-asc">Le moins d&apos;escales</option>
-          <option value="duration-asc">Durée la plus courte</option>
+          <option value="duration-asc">Temps de vol cumulé le plus court</option>
           <option value="departure-asc">Départ le plus tôt</option>
         </select>
       </label>
@@ -67,7 +67,7 @@ export function FlightResultsClient({ rows, customers }: { rows: Result[]; custo
     <aside className="results-drawer" data-open={filtersOpen || undefined} aria-label="Filtres des vols" aria-hidden={!filtersOpen}>
       <header className="results-drawer-header"><div><h2>Filtres vols</h2><p>Affinez les offres disponibles.</p></div><button type="button" onClick={() => setFiltersOpen(false)} aria-label="Fermer"><X size={19}/></button></header>
       <div className="results-drawer-content">
-        <label>Budget maximum par voyageur
+        <label>Budget maximum du trajet
           <input type="number" min="0" step="1" inputMode="decimal" placeholder="Sans limite" value={maxPrice} onChange={event => setMaxPrice(event.target.value)}/>
         </label>
         <label>Nombre maximal d&apos;escales
