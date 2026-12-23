@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { money } from "@/lib/format";
 import { SlidersHorizontal, X, RotateCcw } from "lucide-react";
 import { QuoteFromSearchForm } from "@/components/QuoteFromSearchForm";
@@ -48,6 +49,10 @@ export function FlightResultsClient({ rows, customers }: { rows: Result[]; custo
 
   const toggleAirline = (code: string) => setAirlines(current => current.includes(code) ? current.filter(item => item !== code) : [...current, code]);
   const clearFilters = () => { setMaxPrice(""); setMaxStops("any"); setDeparture("any"); setAirlines([]); };
+  const bookingHref = (row: Result) => {
+    const params = new URLSearchParams({ type: "FLIGHT", offerId: row.id, price: String(row.price), currency: row.currency, title: row.title, detail: row.detail });
+    return "/booking/checkout?" + params.toString();
+  };
   return <section className="interactive-results">
     <div className="results-toolbar">
       <div className="results-count"><strong>{sorted.length} / {rows.length}</strong><span>vols disponibles</span></div>
@@ -100,7 +105,7 @@ export function FlightResultsClient({ rows, customers }: { rows: Result[]; custo
       <b className="flight-title">{row.title}</b><span className="flight-detail">{row.detail}</span>
       <em>{money(Math.round(row.price * 100), row.currency)}</em>
       {row.more && <details><summary>Détail du trajet</summary><ol>{row.more.map(item => <li key={item}>{item}</li>)}</ol></details>}
-      <QuoteFromSearchForm r={row} customers={customers}/>
+      <div className="flight-result-actions"><QuoteFromSearchForm r={row} customers={customers}/><Link className="btn" href={bookingHref(row)}>Réserver</Link></div>
     </div></li>)}</ul>
     {!sorted.length && <p className="empty">Aucune offre ne correspond à ces filtres. Élargissez votre budget ou réinitialisez les critères.</p>}
   </section>;
