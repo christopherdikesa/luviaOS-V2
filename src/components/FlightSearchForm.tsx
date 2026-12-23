@@ -78,7 +78,7 @@ export function FlightSearchForm({ initial }: { initial: FlightSearchInitial }) 
               const leg = initial.legs[index];
               return <section className="flight-segment" key={index}>
                 <div className="flight-segment-heading"><b>Trajet {index + 1}</b>
-                  {legCount > 2 && <button type="button" className="flight-icon-button" aria-label={"Supprimer le trajet " + (index + 1)} onClick={() => setLegCount(Math.max(2, legCount - 1))}><Trash2 size={15}/></button>}
+                  {legCount > 2 && index === legCount - 1 && <button type="button" className="flight-icon-button" aria-label="Retirer le dernier trajet" onClick={() => setLegCount(Math.max(2, legCount - 1))}><Trash2 size={15}/></button>}
                 </div>
                 <Place kind="air" name={"leg" + index + "From"} label="Départ" id={leg?.from ?? (index === 0 ? "FIH" : "")} text={leg?.fromLabel ?? ""}/>
                 <Place kind="air" name={"leg" + index + "To"} label="Destination" id={leg?.to ?? ""} text={leg?.toLabel ?? ""}/>
