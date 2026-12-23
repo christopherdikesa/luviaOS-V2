@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { nuiteeRequest } from "@/lib/nuitee";
-import { selectRows } from "@/lib/supabase";
 import { money } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
