@@ -42,6 +42,13 @@ export async function POST(request:Request) {
       await savePosSecureRecord(sessionId,"FLIGHT_CHECKOUT",payload,"PREBOOKED");
       return NextResponse.json({prebookId,transactionId,clientSecret:secretKey,servicesAttachable:prebook.servicesAttachable ?? []});
     }
+    if (action === "status") {
+      if (!record.booking_id) return jsonError("Aucune réservation Nuitee liée à cette session.",409);
+      const booking = await nuiteeRequest<Record<string,unknown>>("/flights/bookings/" + encodeURIComponent(record.booking_id));
+      const status = String(booking.status ?? record.status);
+      await updatePosSecureStatus(sessionId,status,String(record.booking_id));
+      return NextResponse.json({bookingId:record.booking_id,status,booking});
+    }
     if (action === "book") {
       const payload = record.payload;
       if (record.status !== "PREBOOKED" || !payload.prebookId || !payload.transactionId) return jsonError("Aucune pré-réservation valide pour cette session.",409);
