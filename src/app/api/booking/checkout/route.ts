@@ -44,7 +44,8 @@ export async function POST(request:Request){
    }else{
     prebook=await hotelBookRequest<Record<string,unknown>>("/rates/prebook",{offerId,usePaymentSdk:true});
    }
-   const prebookData=(prebook.data&&typeof prebook.data==="object"?prebook.data:prebook) as Record<string,unknown>;
+   const prebookEnvelope=prebook.data;
+   const prebookData=(Array.isArray(prebookEnvelope)?prebookEnvelope[0]:prebookEnvelope&&typeof prebookEnvelope==="object"?prebookEnvelope:prebook) as Record<string,unknown>;
    const prebookId=String(prebookData.prebookId??"");
    const transactionId=String(prebookData.transactionId??"");
    const secretKey=String(prebookData.secretKey??"");
@@ -70,7 +71,8 @@ export async function POST(request:Request){
    const booking=payload.product==="FLIGHT"
     ? await nuiteeRequest<Record<string,unknown>>("/flights/bookings",{prebookId:payload.prebookId,clientReference:"LUVIAOS-"+sessionId,payment:{method:"TRANSACTION_ID",transactionId:payload.transactionId}})
     : await hotelBookRequest<Record<string,unknown>>("/rates/book",{prebookId:payload.prebookId,clientReference:"LUVIAOS-"+sessionId,holder:{firstName:payload.guest.firstName,lastName:payload.guest.lastName,email:payload.contact.email},guests:[{occupancyNumber:1,firstName:payload.guest.firstName,lastName:payload.guest.lastName,email:payload.contact.email}],payment:{method:"TRANSACTION_ID",transactionId:payload.transactionId}});
-   const bookingData=(booking.data&&typeof booking.data==="object"?booking.data:booking) as Record<string,unknown>;
+   const bookingEnvelope=booking.data;
+   const bookingData=(Array.isArray(bookingEnvelope)?bookingEnvelope[0]:bookingEnvelope&&typeof bookingEnvelope==="object"?bookingEnvelope:booking) as Record<string,unknown>;
    const bookingId=String(bookingData.bookingId??bookingData.id??booking.bookingId??"");
    if(!bookingId)return jsonError("Le fournisseur n’a pas retourné de référence de réservation.",502);
    const status=String(bookingData.status??booking.status??"PENDING_CONFIRMATION");
