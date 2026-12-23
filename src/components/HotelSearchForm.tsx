@@ -37,9 +37,9 @@ export function HotelSearchForm({ initial }: { initial: HotelSearchInitial }) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [facilitiesLoading, setFacilitiesLoading] = useState(false);
+  const [facilitiesLoaded, setFacilitiesLoaded] = useState(false);
   const [recent, setRecent] = useState<{ label: string; href: string }[]>([]);
   const [recentOpen, setRecentOpen] = useState(false);
-  const [geoMessage, setGeoMessage] = useState("");
 
   useEffect(() => {
     try {
@@ -49,7 +49,7 @@ export function HotelSearchForm({ initial }: { initial: HotelSearchInitial }) {
   }, []);
 
   useEffect(() => {
-    if (!advancedOpen || facilities.length || facilitiesLoading) return;
+    if (!advancedOpen || facilitiesLoaded || facilitiesLoading) return;
     setFacilitiesLoading(true);
     fetch("/api/hotel-facilities")
       .then(async response => {
@@ -58,8 +58,8 @@ export function HotelSearchForm({ initial }: { initial: HotelSearchInitial }) {
       })
       .then((data: Facility[]) => setFacilities(Array.isArray(data) ? data : []))
       .catch(() => setFacilities([]))
-      .finally(() => setFacilitiesLoading(false));
-  }, [advancedOpen, facilities.length, facilitiesLoading]);
+      .finally(() => { setFacilitiesLoading(false); setFacilitiesLoaded(true); });
+  }, [advancedOpen, facilitiesLoaded, facilitiesLoading]);
 
   const setAdults = (index: number, value: number) => setRooms(current => current.map((room, i) => i === index ? { ...room, adults: clamp(value, 1, 8) } : room));
   const setChildCount = (index: number, count: number) => setRooms(current => current.map((room, i) => {
@@ -139,7 +139,7 @@ export function HotelSearchForm({ initial }: { initial: HotelSearchInitial }) {
 
     <div className="hotel-search-secondary">
       <label>Nationalité du voyageur
-        <input name="nat" maxLength={2} minLength={2} pattern="[A-Za-z]{2}" value={initial.nat || "CD"} readOnly aria-label="Nationalité par défaut"/>
+        <input name="nat" maxLength={2} minLength={2} pattern="[A-Za-z]{2}" defaultValue={initial.nat || "CD"} aria-label="Nationalité"/>
       </label>
       <label>Devise
         <select name="currency" defaultValue={initial.currency || "USD"}><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select>
@@ -209,6 +209,5 @@ export function HotelSearchForm({ initial }: { initial: HotelSearchInitial }) {
       </div>
     </details>
 
-    {geoMessage && <p className="hotel-help" role="status">{geoMessage}</p>}
   </form>;
 }
