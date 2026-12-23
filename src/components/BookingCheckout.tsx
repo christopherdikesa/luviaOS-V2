@@ -113,7 +113,7 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
 
   async function prebook() {
     setBusy(true);
-    setMessage("Vérification de l'offre et pré-réservation…");
+    setMessage("Vérification de l&apos;offre et pré-réservation…");
     try {
       const guest = {
         firstName: clean(firstName),
@@ -234,7 +234,7 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
               <label>Sexe<select value={gender} onChange={event => setGender(event.target.value)} required><option value="">Sélectionner</option><option value="M">Masculin</option><option value="F">Féminin</option></select></label>
               <label>Numéro du passeport<input value={passport} onChange={event => setPassport(event.target.value.toUpperCase())} required /></label>
               <label>Expiration du passeport<input type="date" value={expiry} onChange={event => setExpiry(event.target.value)} required /></label>
-              <label>Pays d'émission (ISO 2)<input value={issueCountry} onChange={event => setIssueCountry(event.target.value.toUpperCase().slice(0, 2))} required /></label>
+              <label>Pays d&apos;émission (ISO 2)<input value={issueCountry} onChange={event => setIssueCountry(event.target.value.toUpperCase().slice(0, 2))} required /></label>
             </>}
           </div>
           {message && <p className="notice" role="status">{message}</p>}
