@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { hasIntegrationSession } from "@/lib/integrations-auth";
 import { nuiteeRequest } from "@/lib/nuitee";
+import { insertRow, selectRows } from "@/lib/supabase";
 import { getPosSecureRecord, savePosSecureRecord, updatePosSecureStatus } from "@/lib/pos-secure-store";
 
 export const dynamic = "force-dynamic";
 type Product = "FLIGHT" | "HOTEL";
 type Guest = { firstName:string; lastName:string; birthday?:string; gender?:string; nationality?:string; documentType?:"passport"; documentNumber?:string; documentExpiry?:string; documentIssueCountry?:string; passengerType?:number };
-type Checkout = { product:Product; offerId:string; prebookId:string; transactionId:string; secretKey:string; guest:Guest; contact:{email:string;phoneCountryCode:string;phoneNumber:string}; finalPrice?:number; currency?:string; bookingId?:string };
+type Checkout = { product:Product; offerId:string; prebookId:string; transactionId:string; secretKey:string; guest:Guest; contact:{email:string;phoneCountryCode:string;phoneNumber:string}; finalPrice?:number; currency?:string; title:string; detail:string; initialPrice:number; bookingId?:string };
 const jsonError=(message:string,status=400)=>NextResponse.json({error:message},{status});
 async function hotelBookRequest<T>(path:string,body?:unknown):Promise<T>{
  const key=process.env.NUITEE_API_KEY||process.env.LITEAPI_KEY;
@@ -52,7 +53,7 @@ export async function POST(request:Request){
    const parsedPrice=Number(prebookData.price??prebookData.sellingPriceToUser??display.total);
    const finalPrice=Number.isFinite(parsedPrice)&&parsedPrice>0?parsedPrice:undefined;
    const finalCurrency=String(prebookData.currency??display.currency??body.currency??"").toUpperCase();
-   const payload:Checkout={product,offerId,prebookId,transactionId,secretKey,guest,contact,finalPrice,currency:finalCurrency};
+   const payload:Checkout={product,offerId,prebookId,transactionId,secretKey,guest,contact,finalPrice,currency:finalCurrency,title:String(body.title??"").slice(0,240),detail:String(body.detail??"").slice(0,500),initialPrice:Number(body.price??0)};
    await savePosSecureRecord(sessionId,"BOOKING_CHECKOUT",payload,"PREBOOKED");
    return NextResponse.json({sessionId,prebookId,transactionId,clientSecret:secretKey,publishableKey:prebookData.publishableKey??null,expiresAt:prebookData.reservationExpiresAt??null,finalPrice,finalCurrency,prebook:prebookData});
   }
@@ -65,14 +66,26 @@ export async function POST(request:Request){
    if(record.status!=="PREBOOKED"||!payload.prebookId||!payload.transactionId)return jsonError("La pré-réservation n’est plus valide.",409);
    if(String(body.transactionId??"")!==payload.transactionId||body.paymentConfirmed!==true)return jsonError("Le paiement n’a pas été confirmé pour cette pré-réservation.",402);
    const booking=payload.product==="FLIGHT"
-    ? await nuiteeRequest<Record<string,unknown>>("/flights/bookings",{prebookId:payload.prebookId,payment:{method:"TRANSACTION_ID",transactionId:payload.transactionId}})
-    : await hotelBookRequest<Record<string,unknown>>("/rates/book",{prebookId:payload.prebookId,holder:{firstName:payload.guest.firstName,lastName:payload.guest.lastName,email:payload.contact.email},guests:[{occupancyNumber:1,firstName:payload.guest.firstName,lastName:payload.guest.lastName,email:payload.contact.email}],payment:{method:"TRANSACTION_ID",transactionId:payload.transactionId}});
+    ? await nuiteeRequest<Record<string,unknown>>("/flights/bookings",{prebookId:payload.prebookId,clientReference:"LUVIAOS-"+sessionId,payment:{method:"TRANSACTION_ID",transactionId:payload.transactionId}})
+    : await hotelBookRequest<Record<string,unknown>>("/rates/book",{prebookId:payload.prebookId,clientReference:"LUVIAOS-"+sessionId,holder:{firstName:payload.guest.firstName,lastName:payload.guest.lastName,email:payload.contact.email},guests:[{occupancyNumber:1,firstName:payload.guest.firstName,lastName:payload.guest.lastName,email:payload.contact.email}],payment:{method:"TRANSACTION_ID",transactionId:payload.transactionId}});
    const bookingData=(booking.data&&typeof booking.data==="object"?booking.data:booking) as Record<string,unknown>;
    const bookingId=String(bookingData.bookingId??bookingData.id??booking.bookingId??"");
    if(!bookingId)return jsonError("Le fournisseur n’a pas retourné de référence de réservation.",502);
    const status=String(bookingData.status??booking.status??"PENDING_CONFIRMATION");
    await updatePosSecureStatus(sessionId,status,bookingId);
-   return NextResponse.json({bookingId,status,booking:bookingData});
+   let internalBookingSaved=false;
+   try{
+    const existing=await selectRows<{id:string}>("luviaos_bookings",{select:"id",provider_ref:"eq."+bookingId,limit:"1"});
+    if(!existing.length){
+     const matching=await selectRows<{id:string}>("luviaos_customers",{select:"id",email:"eq."+payload.contact.email,limit:"1"});
+     const customer=matching[0]??(await insertRow<{id:string}>("luviaos_customers",{full_name:(payload.guest.firstName+" "+payload.guest.lastName).trim(),email:payload.contact.email,phone:payload.contact.phoneCountryCode+" "+payload.contact.phoneNumber,notes:null}))[0];
+     const amount=payload.finalPrice??payload.initialPrice;
+     const reference="R-"+randomUUID().slice(0,8).toUpperCase();
+     await insertRow("luviaos_bookings",{reference,customer_id:customer?.id??null,type:payload.product,provider:"NUITEE",status,currency:payload.currency??"USD",total_cents:Math.round(amount*100),cost_cents:Math.round(amount*100),provider_ref:bookingId,details_json:{title:payload.title,detail:payload.detail,offerId:payload.offerId,prebookId:payload.prebookId,sessionId}});
+    }
+    internalBookingSaved=true;
+   }catch{}
+   return NextResponse.json({bookingId,status,booking:bookingData,internalBookingSaved});
   }
   if(action==="status"){
    if(!record.booking_id)return jsonError("Réservation fournisseur non encore créée.",409);
