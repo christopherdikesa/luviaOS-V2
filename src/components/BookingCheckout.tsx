@@ -57,6 +57,7 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
   const [bookingId, setBookingId] = useState("");
   const [bookingStatus, setBookingStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [stripeReady, setStripeReady] = useState(false);
   const [message, setMessage] = useState("");
   const [emailTo, setEmailTo] = useState("");
   const stripeRef = useRef<StripeInstance | null>(null);
@@ -69,6 +70,7 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
       stripeRef.current = window.Stripe(stripeKey);
       cardRef.current = stripeRef.current.elements().create("card");
       cardRef.current.mount("#booking-stripe-card");
+      setStripeReady(true);
     };
     if (window.Stripe) {
       mount();
@@ -83,6 +85,7 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
       cardRef.current?.destroy();
       cardRef.current = null;
       stripeRef.current = null;
+      setStripeReady(false);
     };
   }, [stripeKey, sessionId, clientSecret]);
 
@@ -249,7 +252,7 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
             <h2>2. Paiement sécurisé</h2>
             <p>Le fournisseur a confirmé temporairement l'offre. Payez le montant verrouillé par cette pré-réservation.</p>
             <div id="booking-stripe-card" className="booking-card-element" />
-            <button className="btn" type="button" disabled={busy || !clientSecret || !stripeRef.current} onClick={() => void payAndBook()}><CreditCard size={16} /> Payer et confirmer la réservation</button>
+            <button className="btn" type="button" disabled={busy || !clientSecret || !stripeReady} onClick={() => void payAndBook()}><CreditCard size={16} /> Payer et confirmer la réservation</button>
           </section>}
           {bookingId && <section className="booking-confirmation">
             <h2>3. Réservation fournisseur</h2>
