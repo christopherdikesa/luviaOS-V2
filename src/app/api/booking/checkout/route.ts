@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { hasIntegrationSession } from "@/lib/integrations-auth";
 import { nuiteeRequest } from "@/lib/nuitee";
-import { insertRow, selectRows } from "@/lib/supabase";
+import { insertRow, selectRows, updateRows } from "@/lib/supabase";
 import { getPosSecureRecord, savePosSecureRecord, updatePosSecureStatus } from "@/lib/pos-secure-store";
 
 export const dynamic = "force-dynamic";
@@ -81,7 +81,8 @@ export async function POST(request:Request){
      const customer=matching[0]??(await insertRow<{id:string}>("luviaos_customers",{full_name:(payload.guest.firstName+" "+payload.guest.lastName).trim(),email:payload.contact.email,phone:payload.contact.phoneCountryCode+" "+payload.contact.phoneNumber,notes:null}))[0];
      const amount=payload.finalPrice??payload.initialPrice;
      const reference="R-"+randomUUID().slice(0,8).toUpperCase();
-     await insertRow("luviaos_bookings",{reference,customer_id:customer?.id??null,type:payload.product,provider:"NUITEE",status,currency:payload.currency??"USD",total_cents:Math.round(amount*100),cost_cents:Math.round(amount*100),provider_ref:bookingId,details_json:{title:payload.title,detail:payload.detail,offerId:payload.offerId,prebookId:payload.prebookId,sessionId}});
+     const internalStatus=status==="CONFIRMED"?"CONFIRMED":status==="CANCELLED"?"CANCELLED":"DRAFT";
+     await insertRow("luviaos_bookings",{reference,customer_id:customer?.id??null,type:payload.product,provider:"NUITEE",status:internalStatus,currency:payload.currency??"USD",total_cents:Math.round(amount*100),cost_cents:Math.round(amount*100),provider_ref:bookingId,details_json:{title:payload.title,detail:payload.detail,offerId:payload.offerId,prebookId:payload.prebookId,sessionId,providerStatus:status}});
     }
     internalBookingSaved=true;
    }catch{}
@@ -95,6 +96,8 @@ export async function POST(request:Request){
    const bookingData=(booking.data&&typeof booking.data==="object"?booking.data:booking) as Record<string,unknown>;
    const status=String(bookingData.status??booking.status??record.status);
    await updatePosSecureStatus(sessionId,status,record.booking_id);
+   const internalStatus=status==="CONFIRMED"?"CONFIRMED":status==="CANCELLED"?"CANCELLED":"DRAFT";
+   await updateRows("luviaos_bookings",{provider_ref:"eq."+record.booking_id},{status:internalStatus,updated_at:new Date().toISOString(),details_json:{providerStatus:status}}).catch(()=>[]);
    return NextResponse.json({bookingId:record.booking_id,status,booking:bookingData});
   }
   return jsonError("Action inconnue.");
