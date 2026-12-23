@@ -109,7 +109,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </div></li>;
     })}
     {!rates.data?.[0]?.roomTypes?.length && <li className="empty">Aucune chambre disponible pour cette composition de voyageurs et ces dates.</li>}</ul> : <p className="notice">Tarifs indisponibles. Vérifiez les dates et la composition des chambres.</p>}
-    <h2>L'établissement</h2>
+    <h2>L&apos;établissement</h2>
     <p>Arrivée : {hotel.checkinCheckoutTimes?.checkin ?? "non précisée"}. Départ : {hotel.checkinCheckoutTimes?.checkout ?? "non précisé"}.</p>
     <p className="prose">{hotel.hotelDescription?.replace(/<[^>]*>/g, " ")}</p>
     <p>{hotel.hotelFacilities?.map(facility => <mark key={facility}>{facility}</mark>)}</p>
