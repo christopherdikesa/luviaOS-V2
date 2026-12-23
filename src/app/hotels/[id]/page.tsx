@@ -89,9 +89,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <span>{rooms.length} chambre(s) · {guestCount} voyageur(s)</span>
       <span>{rooms.map((room, index) => "Ch. " + (index + 1) + ": " + room.adults + " adulte(s)" + (room.children.length ? ", enfants " + room.children.join("/") : "")).join(" · ")}</span>
     </div>
-    <div className="gallery">{hotel.hotelImages?.slice(0, 9).map(image => <a key={image.url} href={image.url} target="_blank" rel="noreferrer"><img src={image.url} alt={hotel.name} loading="lazy"/></a>)}</div>
+    <div className="gallery room-gallery">{hotel.hotelImages?.slice(0, 5).map(image => <a key={image.url} href={image.url} target="_blank" rel="noreferrer"><img src={image.url} alt={hotel.name} loading="lazy"/></a>)}</div>
     <h2>Chambres et tarifs disponibles</h2>
-    {rates ? <ul className="list hotel-room-rates">{(rates.data?.[0]?.roomTypes ?? []).map(room => {
+    {rates ? <ul className="room-grid">{(rates.data?.[0]?.roomTypes ?? []).map(room => {
       const price = room.offerRetailRate;
       const rate = room.rates?.[0];
       if (!price) return null;
@@ -111,9 +111,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </div></li>;
     })}
     {!rates.data?.[0]?.roomTypes?.length && <li className="empty">Aucune chambre disponible pour cette composition de voyageurs et ces dates.</li>}</ul> : <p className="notice">Tarifs indisponibles. Vérifiez les dates et la composition des chambres.</p>}
-    <h2>L&apos;établissement</h2>
+    <details className="room-more"><summary>À propos de l’établissement</summary>
     <p>Arrivée : {hotel.checkinCheckoutTimes?.checkin ?? "non précisée"}. Départ : {hotel.checkinCheckoutTimes?.checkout ?? "non précisé"}.</p>
     <p className="prose">{hotel.hotelDescription?.replace(/<[^>]*>/g, " ")}</p>
     <p>{hotel.hotelFacilities?.map(facility => <mark key={facility}>{facility}</mark>)}</p>
+    </details>
   </main>;
 }
