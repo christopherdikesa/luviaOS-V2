@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { createPosBooking } from "@/lib/actions";
+import { PassportPhotoOCR } from "@/components/PassportPhotoOCR";
+import { NuiteeFlightCheckout } from "@/components/NuiteeFlightCheckout";
 import { ArrowLeft, ArrowRight, Check, Clock3, FileText, Plane, Hotel, ScanText, ShieldAlert, ShoppingBag, Trash2, UserRound } from "lucide-react";
 
 type Customer = { id: string; full_name: string; phone: string | null; email: string | null };
@@ -114,6 +116,7 @@ export function PosWorkspace({ customers }: { customers: Customer[] }) {
         <div className="pos-panel-title"><div><span className="pos-eyebrow">ÉTAPE 2 / 3</span><h2>Passagers</h2><p>Les noms doivent correspondre exactement au document de voyage.</p></div><button type="button" className="pos-back" onClick={() => setStepSafe(0)}><ArrowLeft size={15}/> Retour</button></div>
         <label className="pos-customer">Client du dossier<select value={customerId} onChange={e => setCustomerId(e.target.value)} required><option value="">Sélectionner un client…</option>{customers.map(c => <option key={c.id} value={c.id}>{c.full_name}{c.phone ? " · " + c.phone : ""}</option>)}</select></label>
         <div className="pos-mrz"><div><ScanText size={18}/><div><b>Lecture MRZ</b><p>Collez les deux lignes de la zone lisible machine du passeport. Vérifiez toujours les données importées.</p></div></div><textarea value={mrzText} onChange={e => setMrzText(e.target.value)} placeholder={"P<UTOERIKSSON<<ANNA<MARIA...\nL898902C36UTO7408122F1204159..."} rows={2}/><button type="button" onClick={importMrz}>Importer les données MRZ</button>{mrzMessage && <small>{mrzMessage}</small>}</div>
+        <PassportPhotoOCR onText={setMrzText}/>
         {passengers.map((p, i) => <article className="pos-passenger" key={i}><header><b><UserRound size={16}/> Passager {i + 1}</b>{passengers.length > 1 && <button type="button" onClick={() => removePassenger(i)} aria-label="Supprimer"><Trash2 size={15}/></button>}</header><div className="pos-grid">
           <label>Prénom(s)<input autoComplete="off" value={p.firstName} onChange={e => updatePassenger(i, { firstName: cleanName(e.target.value) })} placeholder="JEAN PAUL" required/></label>
           <label>Nom<input autoComplete="off" value={p.lastName} onChange={e => updatePassenger(i, { lastName: cleanName(e.target.value) })} placeholder="DUPONT" required/></label>
@@ -135,6 +138,7 @@ export function PosWorkspace({ customers }: { customers: Customer[] }) {
           <label className="pos-wide">Référence de transaction / reçu<input value={paymentReference} onChange={e => setPaymentReference(e.target.value)} placeholder="Référence opérateur ou numéro du reçu"/></label>
         </div>
         <p className="pos-payment-note">Le mode, le montant reçu et la référence restent temporaires dans cet écran. Ils ne sont pas enregistrés : l'authentification et les connecteurs de paiement doivent être activés avant de stocker des données financières réelles.</p>
+        {service === "FLIGHT" && <NuiteeFlightCheckout passengers={passengers}/>}
         <label className="pos-confirm"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/> Le client a vérifié et confirmé l'orthographe des noms, les dates et la destination. J'ai vérifié le paiement reçu.</label>
         {paidAmount > amount && <p className="pos-alert">Le montant reçu dépasse le total du dossier.</p>}
         <form action={createPosBooking} className="pos-actions">
