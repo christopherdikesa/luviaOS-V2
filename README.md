@@ -64,7 +64,7 @@ Configure these server-side variables before enabling the integrations: `NUITEE_
 
 The secure POS table denies access to `anon` and `authenticated` roles. Passenger and checkout payloads are encrypted with AES-256-GCM before being stored; the service-role key and encryption key must remain server-only. Generate a unique 32-byte encryption key and store it as base64 or 64-character hex. Never commit real keys to Git.
 
-The secure checkout migration must be applied to Supabase before flight checkout can store sessions. This single-workspace password gate is a transitional control, not a replacement for per-agent/per-tenant Supabase Auth and tenant RLS. Do not use it as the final production identity model.
+The secure checkout migration has been applied to the linked Supabase project. Apply the same migration in any separate staging or production project before flight checkout can store sessions. This single-workspace password gate is a transitional control, not a replacement for per-agent/per-tenant Supabase Auth and tenant RLS. Do not use it as the final production identity model.
 
 ## Security notes
 
