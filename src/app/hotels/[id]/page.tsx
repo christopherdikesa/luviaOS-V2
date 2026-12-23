@@ -103,7 +103,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <b>{rate?.name ?? "Chambre"}</b>
         <span>{rate?.boardName ?? "Repas selon tarif"} · {refundable ? "Annulation gratuite" : "Conditions d'annulation à vérifier"}</span>
         <em>{money(Math.round(price.amount * 100), price.currency)}</em>
-        <Link className="btn" href={"/booking/checkout?" + new URLSearchParams({ type:"HOTEL", offerId:room.offerId, title:hotel.name, detail, price:String(price.amount), currency:price.currency }).toString()}>Réserver cette chambre</Link>
+        <Link className="btn" href={"/booking/checkout?" + new URLSearchParams({ type:"HOTEL", offerId:room.offerId, title:hotel.name, detail, price:String(price.amount), currency:price.currency, roomOccupancies:JSON.stringify(rooms.map(room=>room.adults+room.children.length)) }).toString()}>Réserver cette chambre</Link>
       </div></li>;
     })}
     {!rates.data?.[0]?.roomTypes?.length && <li className="empty">Aucune chambre disponible pour cette composition de voyageurs et ces dates.</li>}</ul> : <p className="notice">Tarifs indisponibles. Vérifiez les dates et la composition des chambres.</p>}
