@@ -47,28 +47,29 @@ async function composio(path: string, init: RequestInit = {}) {
   let result: unknown = {};
   try { result = text ? JSON.parse(text) : {}; } catch { result = { message: text }; }
   if (!response.ok) {
-    const message = result && typeof result === "object" && "message" in result
-      ? String((result as { message: unknown }).message)
-      : "Composio a répondu " + response.status;
-    throw new Error(message);
+    const payload = result && typeof result === "object" ? result as Record<string, unknown> : {};
+    const nestedError = payload.error && typeof payload.error === "object"
+      ? payload.error as Record<string, unknown>
+      : {};
+    const message = String(nestedError.message ?? payload.message ?? payload.detail ?? "réponse sans message");
+    const code = nestedError.code ?? payload.code;
+    throw new Error("Composio " + path.split("?")[0] + " → HTTP " + response.status + (code ? " (" + String(code) + ")" : "") + ": " + message);
   }
   return result;
 }
 
 async function loadComposio() {
-  const toolkitSlugs = [...new Set(catalog.map(item => item.toolkit))];
-  const authUrl = new URL(API_BASE + "/auth_configs");
-  authUrl.searchParams.set("toolkit_slug", toolkitSlugs.join(","));
-  authUrl.searchParams.set("is_composio_managed", "true");
-  authUrl.searchParams.set("limit", "200");
-  const accountsUrl = new URL(API_BASE + "/connected_accounts");
-  accountsUrl.searchParams.set("user_ids", userId);
-  accountsUrl.searchParams.set("limit", "200");
+  // Fetch the first page without array-valued filters. Composio's REST query
+  // parser expects array query parameters in its own serialization format;
+  // applying filters locally avoids rejecting single-value user_ids or a
+  // comma-joined toolkit_slugs value on some API deployments.
   const [authResponse, accountResponse] = await Promise.all([
-    composio(authUrl.pathname + authUrl.search),
-    composio(accountsUrl.pathname + accountsUrl.search),
+    composio("/auth_configs?limit=200"),
+    composio("/connected_accounts?limit=200"),
   ]);
-  const authConfigs = getItems(authResponse);
+  const authConfigs = getItems(authResponse).filter(auth =>
+    auth.is_composio_managed === true,
+  );
   const accounts = getItems(accountResponse).filter(account => account.user_id === userId);
   return { authConfigs, accounts };
 }
