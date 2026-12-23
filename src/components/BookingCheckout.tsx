@@ -134,6 +134,8 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
       const result = await post("prebook", {
         product,
         offerId,
+        title,
+        detail,
         guest,
         contact: { email, phoneCountryCode: phoneCode, phoneNumber: phone },
         price,
