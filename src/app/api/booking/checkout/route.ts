@@ -97,7 +97,8 @@ export async function POST(request:Request){
    const booking=record.payload.product==="FLIGHT"
     ? await nuiteeRequest<Record<string,unknown>>("/flights/bookings/"+encodeURIComponent(record.booking_id))
     : await hotelBookRequest<Record<string,unknown>>("/bookings/"+encodeURIComponent(record.booking_id));
-   const bookingData=(booking.data&&typeof booking.data==="object"?booking.data:booking) as Record<string,unknown>;
+   const bookingEnvelope=booking.data;
+   const bookingData=(Array.isArray(bookingEnvelope)?bookingEnvelope[0]:bookingEnvelope&&typeof bookingEnvelope==="object"?bookingEnvelope:booking) as Record<string,unknown>;
    const status=String(bookingData.status??booking.status??record.status);
    await updatePosSecureStatus(sessionId,status,record.booking_id);
    const internalStatus=status==="CONFIRMED"?"CONFIRMED":status==="CANCELLED"?"CANCELLED":"DRAFT";
