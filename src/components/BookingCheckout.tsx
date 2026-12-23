@@ -131,7 +131,7 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
   const onPassportText = (text: string) => {
     const parsed = parseMrz(text);
     if (!parsed) {
-      setMessage("Texte OCR reçu, mais MRZ non reconnue. Saisissez les champs manuellement.");
+      setMessage("MRZ non reconnue ou contrôle de cohérence invalide. Saisissez les champs manuellement et vérifiez le passeport.");
       return;
     }
     setFirstName(parsed.firstName);
@@ -139,7 +139,8 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
     setPassport(parsed.passportNumber);
     setDob(parsed.dateOfBirth);
     setExpiry(parsed.passportExpiry);
-    setMessage("Passeport lu. Vérifiez chaque donnée sur le document original.");
+    if (parsed.sex) setGender(parsed.sex);
+    setMessage("MRZ lue et chiffres de contrôle vérifiés. Vérifiez chaque donnée sur le passeport original.");
   };
 
   async function post(action: string, extra: Record<string, unknown> = {}) {
