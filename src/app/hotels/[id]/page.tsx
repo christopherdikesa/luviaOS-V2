@@ -53,6 +53,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     timeout: 12,
     maxRatesPerHotel: 10,
     roomMapping: true,
+    ...(one(q.sessionId) ? { sessionId: one(q.sessionId) } : {}),
   };
   if (one(q.refundableRatesOnly) === "1") body.refundableRatesOnly = true;
   if (one(q.boardType)) body.boardType = one(q.boardType);
