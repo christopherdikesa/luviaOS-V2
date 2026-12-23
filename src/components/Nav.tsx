@@ -6,7 +6,7 @@ const groups = [
   ["", [["/", "Dashboard", Home]]],
   ["Bookings", [["/flights", "Vol", Plane], ["/hotels", "Hébergement", BedDouble], ["/experiences", "Expériences", Star], ["/transports", "Transports", Bus]]],
   ["Intelligence & outils", [["/price-calendar", "Calendrier des prix", CalendarRange], ["/integrations", "Intégrations", Plug]]],
-  ["CRM", [["/customers", "Clients", Users], ["/leads", "Leads", UserPlus], ["/contacts", "Contacts", Contact], ["/inbox", "Inbox / Messages", Mail], ["/history", "History / Historique", History], ["/finance", "Finance & Analytics", BarChart3], ["/settings", "Settings / Workspace", Settings]]],
+  ["CRM", [["/customers", "Clients", Users], ["/leads", "Leads", UserPlus], ["/contacts", "Contacts", Contact], ["/inbox", "Inbox / Messages", Mail], ["/calendar", "Agenda", CalendarRange], ["/history", "History / Historique", History], ["/finance", "Finance & Analytics", BarChart3], ["/settings", "Settings / Workspace", Settings]]],
 ] as const;
 const agency = process.env.NEXT_PUBLIC_AGENCY_NAME || "Votre agence";
 export function Shell({ children }: { children: React.ReactNode }) {
