@@ -193,8 +193,14 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           to: emailTo,
-          subject: "Votre réservation " + bookingId,
-          message: "Votre réservation LuviaOS est confirmée. Référence : " + bookingId + ". Voyageur : " + firstName + " " + lastName + ". Prestation : " + title + ". Détails : " + detail + ".",
+          product,
+          bookingId,
+          firstName,
+          lastName,
+          title,
+          detail,
+          price,
+          currency,
         }),
       });
       const result = await response.json() as { error?: string };
