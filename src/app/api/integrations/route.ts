@@ -25,10 +25,36 @@ const catalog = [
   { id: "asana", name: "Asana", toolkit: "asana", icon: "asana", categories: ["management"], description: "Projets, tâches, échéances et coordination." },
 ] as const;
 
+const logoDomains: Record<string, string> = {
+  gmail: "mail.google.com",
+  microsoftoutlook: "outlook.com",
+  slack: "slack.com",
+  microsoftteams: "teams.microsoft.com",
+  microsoft365: "microsoft365.com",
+  whatsapp: "whatsapp.com",
+  googlecontacts: "contacts.google.com",
+  googlecalendar: "calendar.google.com",
+  hubspot: "hubspot.com",
+  salesforce: "salesforce.com",
+  pipedrive: "pipedrive.com",
+  quickbooks: "quickbooks.intuit.com",
+  xero: "xero.com",
+  stripe: "stripe.com",
+  notion: "notion.so",
+  trello: "trello.com",
+  asana: "asana.com",
+};
+const fallbackLogo = (icon: string) => {
+  const domain = logoDomains[icon];
+  return domain
+    ? "https://www.google.com/s2/favicons?sz=128&domain=" + domain
+    : "https://cdn.simpleicons.org/" + icon;
+};
+
 export async function GET() {
   if (!(await hasIntegrationSession())) return NextResponse.json({ error: "Accès au workspace requis." }, { status: 401 });
   if (!process.env.COMPOSIO_API_KEY) {
-    return NextResponse.json({ configured: false, integrations: catalog.map(item => ({ ...item, logo: "https://cdn.simpleicons.org/" + item.icon, connected: false, available: false, accounts: [] })) });
+    return NextResponse.json({ configured: false, integrations: catalog.map(item => ({ ...item, logo: fallbackLogo(item.icon), connected: false, available: false, accounts: [] })) });
   }
   try {
     const [authResponse, accountResponse, syncResponse] = await Promise.all([
@@ -52,7 +78,7 @@ export async function GET() {
         status: String(account.status ?? "UNKNOWN").toUpperCase(),
         createdAt: String(account.created_at ?? account.createdAt ?? ""),
       }));
-      const logo = String(((config?.toolkit as { logo?: string } | undefined)?.logo) ?? ("https://cdn.simpleicons.org/" + item.icon));
+      const logo = String(((config?.toolkit as { logo?: string } | undefined)?.logo) ?? (fallbackLogo(item.icon)));
       const lastSync = states.filter(state => connected.some(account => account.id === state.connected_account_id))
         .sort((a,b) => String(b.last_synced_at ?? "").localeCompare(String(a.last_synced_at ?? "")))[0] ?? null;
       return {
@@ -70,7 +96,7 @@ export async function GET() {
     return NextResponse.json({
       configured: true,
       error: error instanceof Error ? error.message : "Impossible de contacter Composio.",
-      integrations: catalog.map(item => ({ ...item, logo: "https://cdn.simpleicons.org/" + item.icon, connected: false, available: false, accounts: [] })),
+      integrations: catalog.map(item => ({ ...item, logo: fallbackLogo(item.icon), connected: false, available: false, accounts: [] })),
     }, { status: 502 });
   }
 }
