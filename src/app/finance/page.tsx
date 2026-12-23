@@ -1,8 +1,10 @@
-import { prisma } from "@/lib/prisma";
+import { selectRows } from "@/lib/supabase";
 import { money, totals } from "@/lib/format";
 export const dynamic = "force-dynamic";
+type Booking = { currency: string; total_cents: number; cost_cents: number; status: string };
 export default async function Page() {
-  const rows = totals(await prisma.booking.findMany({ where: { status: { not: "CANCELLED" } } }));
+  const bookings = await selectRows<Booking>("luviaos_bookings", { status: "neq.CANCELLED", select: "currency,total_cents,cost_cents" });
+  const rows = totals(bookings.map(b => ({ currency: b.currency, totalCents: b.total_cents, costCents: b.cost_cents })));
   return <main className="page">
     <header><h1>Finances</h1></header>
     {rows.map(([c, t]) => <section className="board" key={c}>

@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { nuiteeRequest } from "@/lib/nuitee";
 
 const schema = z.object({
   destination: z.string().trim().min(2),
@@ -12,9 +11,6 @@ const schema = z.object({
 export async function POST(request: Request) {
   try {
     const input = schema.parse(await request.json());
-    // TODO: map this normalized input to the exact hotel-search request
-    // documented/enabled for your Nuitée account before enabling live searches.
-    // This route intentionally does not invent a provider endpoint or payload.
     return NextResponse.json({
       error: "Nuitée hotel-search adapter is not mapped yet.",
       received: input,

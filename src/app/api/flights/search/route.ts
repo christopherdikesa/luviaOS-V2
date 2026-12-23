@@ -11,7 +11,6 @@ const schema = z.object({
 export async function POST(request: Request) {
   try {
     const input = schema.parse(await request.json());
-    // TODO: map to the flight endpoint and payload enabled for this Nuitée account.
     return NextResponse.json({
       error: "Nuitée flight-search adapter is not mapped yet.",
       received: input,

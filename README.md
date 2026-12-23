@@ -1,71 +1,58 @@
-# Luvia Travel OS
+# LuviaOS
 
-Single-user travel agency workspace starter. No authentication and no multi-tenancy.
+LuviaOS is a single-workspace travel-agency operations prototype built with Next.js and Supabase.
 
 ## Stack
 - Next.js App Router + TypeScript
-- SQLite + Prisma
+- Supabase Postgres Data API using a publishable key
 - Server-side Nuitée integration boundary
+- No application login or user accounts in the current prototype
 
-## Requirements
-- Node.js 20.9+
-- npm
+## Environment
+
+Copy `.env.example` to `.env.local` and set:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+NUITEE_API_KEY=
+NUITEE_BASE_URL=https://api.liteapi.travel/v3.0
+COMPOSIO_API_KEY=
+COMPOSIO_USER_ID=luviaos-workspace
+```
+
+The publishable key is public by design. Never place a Supabase service-role or secret key in `NEXT_PUBLIC_*` variables.
 
 ## Run locally
 
 ```bash
 npm install
-cp .env.example .env
-npx prisma generate
-npx prisma db push
+cp .env.example .env.local
 npm run dev
 ```
 
 Open http://localhost:3000.
 
-On Windows PowerShell, use:
+## Database
 
-```powershell
-Copy-Item .env.example .env
-```
+LuviaOS uses its own tables in the existing Supabase project:
+- `public.luviaos_customers`
+- `public.luviaos_quotes`
+- `public.luviaos_bookings`
 
-## Nuitée configuration
+The current no-login prototype is a **single shared workspace**. Its three LuviaOS tables allow unauthenticated access through the publishable key so the prototype can be used without a sign-in screen. This is intentionally temporary and is **not suitable for real customer personal data or production use on a public URL**. Anyone who can reach the application can read and modify this workspace. Add authentication and tenant-level RLS before entering real customer records.
 
-Add your credentials to `.env`:
+The migration `202612220002_single_workspace_no_auth.sql` changes only these three LuviaOS tables. It does not alter the other application's tables.
 
-```env
-NUITEE_API_KEY="your-production-key"
-NUITEE_BASE_URL="the-exact-base-url-from-your-Nuitee-account-docs"
-```
+## Current integration status
 
-Never commit `.env`, expose the API key in client components, or send it to the browser.
+- `/price-calendar` compares city-level hotel price indices and flexible-date flight prices across destinations. Hotel figures are indicative city averages per night, not bookable availability. Flight comparisons use the flexible-date matrix when the account is enabled; otherwise they fall back to standard live rate searches.
+- `/integrations` lists connectors by workflow category and starts hosted Composio authorization flows. Configure `COMPOSIO_API_KEY` server-side and create enabled auth configs for the toolkits you intend to use. `COMPOSIO_USER_ID` defaults to `luviaos-workspace` for this shared development workspace.
+- Customer, quote, booking, dashboard, finance and other agency data continue to use the existing Supabase integration.
 
-### Current integration status
+## Security notes
 
-The server-side API client and health check are in place. The hotel and flight routes are deliberately not connected to guessed endpoints or request bodies. Before enabling live search, map each route to the exact endpoint, headers, payload and response contract documented for your Nuitée production account. Confirm flight production access separately.
-
-## Current scope
-- Workspace overview UI
-- Hotel and flight search page shells
-- SQLite data model for customers, quotes and bookings
-- Server-only provider client boundary
-- API health endpoint
-
-## Not included yet
-- Authentication
-- Multi-tenancy
-- Payment processing
-- Live provider search / booking
-- Customer and quote CRUD screens
-
-## Useful commands
-
-```bash
-npm run dev
-npm run lint
-npm run build
-npm run db:studio
-```
-
-## Outil interne
-L'app n'écoute que sur 127.0.0.1 : ne pas l'exposer sans authentification. `npm run backup` (app arrêtée) copie la base dans `backups/`.
+- Never expose Nuitée credentials in client code.
+- Never use Supabase service-role or secret keys in the browser.
+- Keep real customer data out of this no-login prototype.
+- Restore authentication and per-agency RLS before production use.

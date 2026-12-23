@@ -5,9 +5,9 @@ type Q = Record<string, string | undefined>;
 type Tours = { data?: { tours?: { id: string | number; title: string; overallRating?: number; price?: { amount: number; currency: string } }[] } };
 async function search(q: Q): Promise<Result[]> {
   const params = new URLSearchParams({ language: "fr", currency: q.currency ?? "USD", textSearch: q.text ?? "", "pagination[limit]": "30" });
-  const json = await nuiteeRequest<Tours>(`/experiences/tours?${params}`);
+  const json = await nuiteeRequest<Tours>("/experiences/tours?" + params);
   return (json.data?.tours ?? []).flatMap(t => t.price ? [{
-    id: String(t.id), title: t.title, detail: t.overallRating ? `Note ${t.overallRating.toFixed(1)}` : "Activité",
+    id: String(t.id), title: t.title, detail: t.overallRating ? "Note " + t.overallRating.toFixed(1) : "Activité",
     price: t.price.amount, currency: t.price.currency,
   }] : []);
 }
