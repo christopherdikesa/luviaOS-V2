@@ -195,9 +195,6 @@ export function HotelSearchForm({ initial }: { initial: HotelSearchInitial }) {
           <input name="maxPrice" type="number" min="1" step="1" placeholder="Ex. 500" defaultValue={initial.maxPrice}/>
           <small>Filtrage sur le prix total du séjour, dans la devise choisie.</small>
         </label>
-        <label>Trier les résultats
-          <select name="sortBy" defaultValue={initial.sortBy || "top_picks"}><option value="top_picks">Meilleurs choix</option><option value="price">Prix croissant</option><option value="revenue">Popularité commerciale</option></select>
-        </label>
         <label>Programme de fidélité
           <input name="loyaltyProgram" defaultValue={initial.loyaltyProgram} placeholder="Code du programme (ex. HH)"/>
         </label>
