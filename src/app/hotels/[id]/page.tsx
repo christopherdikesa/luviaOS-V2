@@ -28,7 +28,7 @@ type RatesResponse = { data?: { roomTypes?: RoomRate[] }[] };
 type Customer = { id: string; full_name: string };
 
 const one = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] ?? "" : value ?? "";
-const many = (value: string | string[] | undefined) => Array.isArray(value) ? value : value ? [value] : [];
+const many = (value: string | string[] | undefined) => Array.isArray(value) ? value : value !== undefined ? [value] : [];
 
 function occupancies(q: Q): Room[] {
   const count = Math.max(1, Math.min(8, Number(one(q.roomCount) || 1)));
