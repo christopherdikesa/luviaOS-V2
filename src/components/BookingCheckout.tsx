@@ -20,12 +20,42 @@ type Props = { product: Product; offerId: string; title: string; detail: string;
 
 const clean = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z '-]/g, "").trim().toUpperCase();
 
+function mrzCheck(value: string, check: string) {
+  const weights = [7, 3, 1];
+  const total = [...value].reduce((sum, char, index) => {
+    const code = char === "<" ? 0 : /[0-9]/.test(char) ? Number(char) : char.charCodeAt(0) - 55;
+    return sum + code * weights[index % 3];
+  }, 0);
+  return check === String(total % 10);
+}
+
 function parseMrz(text: string) {
-  const lines = text.toUpperCase().split(/\r?\n/).map(line => line.replace(/\s/g, "")).filter(line => line.length >= 30);
+  const lines = text.toUpperCase().split(/\r?\n/).map(line => line.replace(/[^A-Z0-9<]/g, "")).filter(line => line.length >= 40);
   const first = lines.find(line => line.startsWith("P<"));
-  const second = lines.find(line => /^[A-Z0-9<]{28,}$/.test(line) && line !== first);
-  if (!first || !second || second.length < 27) return null;
-  const names = first.slice(5).split("<<");
+  const second = lines.find(line => line !== first && line.length >= 42);
+  if (!first || !second) return null;
+
+  const line1 = first.padEnd(44, "<").slice(0, 44);
+  let line2 = second.padEnd(44, "<").slice(0, 44);
+  const numericPositions = [9, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 43];
+  const replacements: Record<string, string> = { O:"0", Q:"0", D:"0", I:"1", L:"1", S:"5", B:"8", Z:"2" };
+  const chars = line2.split("");
+  for (const index of numericPositions) chars[index] = replacements[chars[index]] ?? chars[index];
+  line2 = chars.join("");
+
+  const documentNumber = line2.slice(0, 9);
+  const birth = line2.slice(13, 19);
+  const expiry = line2.slice(21, 27);
+  const personalNumber = line2.slice(28, 42);
+  const checksValid =
+    mrzCheck(documentNumber, line2[9]) &&
+    mrzCheck(birth, line2[19]) &&
+    mrzCheck(expiry, line2[27]) &&
+    (line2[42] === "<" || mrzCheck(personalNumber, line2[42])) &&
+    mrzCheck(line2.slice(0, 10) + line2.slice(13, 20) + line2.slice(21, 43), line2[43]);
+  if (!checksValid) return null;
+
+  const names = line1.slice(5).split("<<");
   const toDate = (raw: string, pivot: number) => {
     if (!/^\d{6}$/.test(raw)) return "";
     const yy = Number(raw.slice(0, 2));
@@ -34,9 +64,10 @@ function parseMrz(text: string) {
   return {
     lastName: clean((names[0] ?? "").replace(/</g, " ")),
     firstName: clean((names[1] ?? "").replace(/</g, " ")),
-    passportNumber: second.slice(0, 9).replace(/</g, ""),
-    dateOfBirth: toDate(second.slice(13, 19), 30),
-    passportExpiry: toDate(second.slice(21, 27), 50),
+    passportNumber: documentNumber.replace(/</g, ""),
+    dateOfBirth: toDate(birth, 30),
+    passportExpiry: toDate(expiry, 50),
+    sex: line2[20] === "M" || line2[20] === "F" ? line2[20] : "",
   };
 }
 
