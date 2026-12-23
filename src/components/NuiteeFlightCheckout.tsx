@@ -6,7 +6,7 @@ declare global { interface Window { Stripe?: (key:string)=>StripeInstance } }
 type StripeInstance={elements:()=>{create:(type:"card")=>StripeCard};confirmCardPayment:(secret:string,data:{payment_method:{card:StripeCard}})=>Promise<{paymentIntent?:{status:string};error?:{message?:string}}>};
 type StripeCard={mount:(selector:string)=>void;destroy:()=>void};
 type Passenger={firstName:string;lastName:string;dateOfBirth:string;passportNumber:string;passportExpiry:string};
-export function NuiteeFlightCheckout({passengers,customerEmail,customerPhone}:{passengers:Passenger[];customerEmail:string;customerPhone:string}) {
+export function NuiteeFlightCheckout({passengers,customerEmail,customerPhone,initialOfferId = ""}:{passengers:Passenger[];customerEmail:string;customerPhone:string;initialOfferId?:string}) {
  const [offerId,setOfferId]=useState(""),[email,setEmail]=useState(""),[phoneCode,setPhoneCode]=useState("+243"),[phone,setPhone]=useState("");
  const [nationality,setNationality]=useState(""),[gender,setGender]=useState(""),[issueCountry,setIssueCountry]=useState("");
  const [sessionId,setSessionId]=useState(""),[transactionId,setTransactionId]=useState(""),[clientSecret,setClientSecret]=useState("");
