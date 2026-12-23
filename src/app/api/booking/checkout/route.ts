@@ -1,0 +1,81 @@
+import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+import { hasIntegrationSession } from "@/lib/integrations-auth";
+import { nuiteeRequest } from "@/lib/nuitee";
+import { getPosSecureRecord, savePosSecureRecord, updatePosSecureStatus } from "@/lib/pos-secure-store";
+
+export const dynamic = "force-dynamic";
+type Product = "FLIGHT" | "HOTEL";
+type Guest = { firstName:string; lastName:string; birthday?:string; gender?:string; nationality?:string; documentType?:"passport"; documentNumber?:string; documentExpiry?:string; documentIssueCountry?:string; passengerType?:number };
+type Checkout = { product:Product; offerId:string; prebookId:string; transactionId:string; secretKey:string; guest:Guest; contact:{email:string;phoneCountryCode:string;phoneNumber:string}; bookingId?:string };
+const jsonError=(message:string,status=400)=>NextResponse.json({error:message},{status});
+async function hotelBookRequest<T>(path:string,body?:unknown):Promise<T>{
+ const key=process.env.NUITEE_API_KEY||process.env.LITEAPI_KEY;
+ if(!key)throw new Error("NUITEE_API_KEY n’est pas configurée.");
+ const response=await fetch("https://book.liteapi.travel/v3.0"+path,{
+  method:body?"POST":"GET",
+  headers:{accept:"application/json","content-type":"application/json","X-API-Key":key},
+  body:body?JSON.stringify(body):undefined,cache:"no-store",signal:AbortSignal.timeout(120000),
+ });
+ if(!response.ok)throw new Error("Nuitee a répondu "+response.status+" sur "+path+" : "+(await response.text()).slice(0,300));
+ return response.json() as Promise<T>;
+}
+export async function POST(request:Request){
+ if(!(await hasIntegrationSession()))return jsonError("Ouvrez d’abord la session sécurisée du workspace.",401);
+ if(!process.env.NUITEE_API_KEY&&!process.env.LITEAPI_KEY)return jsonError("NUITEE_API_KEY n’est pas configurée.",503);
+ try{
+  const body=await request.json() as Record<string,unknown>;
+  const action=String(body.action??"");
+  if(action==="prebook"){
+   const product=String(body.product??"").toUpperCase() as Product;
+   const offerId=String(body.offerId??"").trim();
+   const guest=body.guest as Guest|undefined;
+   const contact=body.contact as Checkout["contact"]|undefined;
+   if(!["FLIGHT","HOTEL"].includes(product)||!offerId)return jsonError("Offre invalide ou manquante.");
+   if(!guest?.firstName||!guest.lastName||!contact?.email||!contact.phoneCountryCode||!contact.phoneNumber)return jsonError("Identité et coordonnées du client obligatoires.");
+   let prebook:Record<string,unknown>;
+   if(product==="FLIGHT"){
+    await nuiteeRequest("/flights/verify",{offerId});
+    const passenger:Guest={...guest,passengerType:0,documentType:"passport"};
+    prebook=await nuiteeRequest<Record<string,unknown>>("/flights/prebooks",{offerId,passengers:[passenger],contact:{firstName:guest.firstName,lastName:guest.lastName,name:guest.firstName+" "+guest.lastName,email:contact.email,phoneCountryCode:contact.phoneCountryCode,phoneNumber:contact.phoneNumber},usePaymentSdk:true});
+   }else{
+    prebook=await hotelBookRequest<Record<string,unknown>>("/rates/prebook",{offerId,usePaymentSdk:true});
+   }
+   const prebookId=String(prebook.prebookId??"");
+   const transactionId=String(prebook.transactionId??"");
+   const secretKey=String(prebook.secretKey??"");
+   if(!prebookId||!transactionId||!secretKey)return jsonError("Le fournisseur n’a pas retourné une session de paiement complète.",502);
+   const sessionId=randomUUID();
+   const payload:Checkout={product,offerId,prebookId,transactionId,secretKey,guest,contact};
+   await savePosSecureRecord(sessionId,"BOOKING_CHECKOUT",payload,"PREBOOKED");
+   return NextResponse.json({sessionId,prebookId,transactionId,clientSecret:secretKey,publishableKey:prebook.publishableKey??null,expiresAt:prebook.reservationExpiresAt??null,prebook});
+  }
+  const sessionId=String(body.sessionId??"");
+  if(!sessionId)return jsonError("Session de réservation manquante.");
+  const record=await getPosSecureRecord<Checkout>(sessionId);
+  if(!record||record.record_type!=="BOOKING_CHECKOUT")return jsonError("Session de réservation introuvable.",404);
+  if(action==="book"){
+   const payload=record.payload;
+   if(record.status!=="PREBOOKED"||!payload.prebookId||!payload.transactionId)return jsonError("La pré-réservation n’est plus valide.",409);
+   if(String(body.transactionId??"")!==payload.transactionId||body.paymentConfirmed!==true)return jsonError("Le paiement n’a pas été confirmé pour cette pré-réservation.",402);
+   const booking=payload.product==="FLIGHT"
+    ? await nuiteeRequest<Record<string,unknown>>("/flights/bookings",{prebookId:payload.prebookId,payment:{method:"TRANSACTION_ID",transactionId:payload.transactionId}})
+    : await hotelBookRequest<Record<string,unknown>>("/rates/book",{prebookId:payload.prebookId,holder:{firstName:payload.guest.firstName,lastName:payload.guest.lastName,email:payload.contact.email},guests:[{occupancyNumber:1,firstName:payload.guest.firstName,lastName:payload.guest.lastName,email:payload.contact.email}],payment:{method:"TRANSACTION_ID",transactionId:payload.transactionId}});
+   const bookingId=String(booking.bookingId??booking.id??"");
+   if(!bookingId)return jsonError("Le fournisseur n’a pas retourné de référence de réservation.",502);
+   const status=String(booking.status??"PENDING_CONFIRMATION");
+   await updatePosSecureStatus(sessionId,status,bookingId);
+   return NextResponse.json({bookingId,status,booking});
+  }
+  if(action==="status"){
+   if(!record.booking_id)return jsonError("Réservation fournisseur non encore créée.",409);
+   const booking=record.payload.product==="FLIGHT"
+    ? await nuiteeRequest<Record<string,unknown>>("/flights/bookings/"+encodeURIComponent(record.booking_id))
+    : await hotelBookRequest<Record<string,unknown>>("/bookings/"+encodeURIComponent(record.booking_id));
+   const status=String(booking.status??record.status);
+   await updatePosSecureStatus(sessionId,status,record.booking_id);
+   return NextResponse.json({bookingId:record.booking_id,status,booking});
+  }
+  return jsonError("Action inconnue.");
+ }catch(error){return jsonError(error instanceof Error?error.message:"Échec de la réservation fournisseur.",502);}
+}
