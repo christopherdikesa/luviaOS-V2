@@ -15,7 +15,8 @@ type StripeInstance = {
 type StripeCard = { mount: (selector: string) => void; destroy: () => void };
 type Product = "FLIGHT" | "HOTEL";
 type ExtraPassenger = { firstName:string; lastName:string; dob:string; gender:string; nationality:string; passport:string; expiry:string; issueCountry:string };
-type Props = { product: Product; offerId: string; title: string; detail: string; price: string; currency: string; passengerCount:number; passengerTypes:number[] };
+type HotelGuest = { firstName:string; lastName:string };
+type Props = { product: Product; offerId: string; title: string; detail: string; price: string; currency: string; passengerCount:number; passengerTypes:number[]; roomOccupancies:number[] };
 
 const clean = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z '-]/g, "").trim().toUpperCase();
 
@@ -39,13 +40,14 @@ function parseMrz(text: string) {
   };
 }
 
-export function BookingCheckout({ product, offerId, title, detail, price, currency, passengerCount, passengerTypes }: Props) {
+export function BookingCheckout({ product, offerId, title, detail, price, currency, passengerCount, passengerTypes, roomOccupancies }: Props) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phoneCode, setPhoneCode] = useState("+243");
   const [phone, setPhone] = useState("");
   const [extraPassengers, setExtraPassengers] = useState<ExtraPassenger[]>(() => Array.from({length: product === "FLIGHT" ? Math.max(0, passengerCount - 1) : 0}, () => ({firstName:"",lastName:"",dob:"",gender:"",nationality:"CD",passport:"",expiry:"",issueCountry:"CD"})));
+  const [extraHotelGuests, setExtraHotelGuests] = useState<HotelGuest[]>(() => Array.from({length: product === "HOTEL" ? Math.max(0, roomOccupancies.reduce((sum,value)=>sum+value,0)-1) : 0}, () => ({firstName:"",lastName:""})));
   const [dob, setDob] = useState("");
   const [gender, setGender] = useState("");
   const [nationality, setNationality] = useState("CD");
@@ -155,6 +157,7 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
         detail,
         guest,
         passengers: product === "FLIGHT" ? passengers : undefined,
+        hotelGuests: product === "HOTEL" ? [ {firstName:clean(firstName),lastName:clean(lastName),occupancyNumber:1}, ...extraHotelGuests.map((passenger,index)=>({firstName:clean(passenger.firstName),lastName:clean(passenger.lastName),occupancyNumber:roomOccupancies.flatMap((count,roomIndex)=>Array.from({length:count},()=>roomIndex+1))[index+1]??1})) ] : undefined,
         contact: { email, phoneCountryCode: phoneCode, phoneNumber: phone },
         price,
         currency,
@@ -285,6 +288,7 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
 
   const shareText = encodeURIComponent("Réservation LuviaOS " + bookingId + " — " + title + " — " + detail);
   const flightIdentityValid = product !== "FLIGHT" || (Boolean(dob && gender && nationality && passport && expiry && issueCountry) && extraPassengers.every(passenger=>Boolean(passenger.firstName&&passenger.lastName&&passenger.dob&&passenger.gender&&passenger.nationality&&passenger.passport&&passenger.expiry&&passenger.issueCountry)));
+  const hotelIdentityValid = product !== "HOTEL" || extraHotelGuests.every(guest=>Boolean(guest.firstName&&guest.lastName));
 
   return (
     <main className="page booking-checkout">
@@ -304,6 +308,11 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
             <label>Email<input type="email" value={email} onChange={event => { setEmail(event.target.value); setEmailTo(event.target.value); }} autoComplete="email" required /></label>
             <label>Indicatif<input value={phoneCode} onChange={event => setPhoneCode(event.target.value)} placeholder="+243" /></label>
             <label>Téléphone<input value={phone} onChange={event => setPhone(event.target.value)} autoComplete="tel" required /></label>
+            {product === "HOTEL" && extraHotelGuests.map((guest,index)=><fieldset className="booking-passenger-extra" key={index}>
+              <legend>Voyageur {index+2} · Chambre {roomOccupancies.flatMap((count,roomIndex)=>Array.from({length:count},()=>roomIndex+1))[index+1]??1}</legend>
+              <label>Prénom<input value={guest.firstName} onChange={event=>setExtraHotelGuests(current=>current.map((item,i)=>i===index?{...item,firstName:clean(event.target.value)}:item))} required/></label>
+              <label>Nom<input value={guest.lastName} onChange={event=>setExtraHotelGuests(current=>current.map((item,i)=>i===index?{...item,lastName:clean(event.target.value)}:item))} required/></label>
+            </fieldset>)}
             {product === "FLIGHT" && <>
               <label>Date de naissance<input type="date" value={dob} onChange={event => setDob(event.target.value)} required /></label>
               <label>Nationalité (ISO 2)<input value={nationality} onChange={event => setNationality(event.target.value.toUpperCase().slice(0, 2))} required /></label>
@@ -325,7 +334,7 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
             </>}
           </div>
           {message && <p className="notice" role="status">{message}</p>}
-          {!sessionId && <button className="btn" type="button" disabled={busy || !offerId || !firstName || !lastName || !email || !phone || !flightIdentityValid} onClick={() => void prebook()}>Vérifier et pré-réserver</button>}
+          {!sessionId && <button className="btn" type="button" disabled={busy || !offerId || !firstName || !lastName || !email || !phone || !flightIdentityValid || !hotelIdentityValid} onClick={() => void prebook()}>Vérifier et pré-réserver</button>}
           {sessionId && !bookingId && <section className="booking-payment">
             <h2>2. Paiement sécurisé</h2>
             <p>Le fournisseur a confirmé temporairement l&apos;offre. Payez le montant verrouillé par cette pré-réservation.</p>
