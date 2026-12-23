@@ -33,6 +33,7 @@ export function IntegrationRecordsWorkspace({type}:{type:RecordType}) {
       setNotice(error instanceof Error?error.message:"Lecture impossible.");
     } finally { setLoading(false); }
   }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(()=>{void load();},[type]);
 
   async function send(event:FormEvent) {
