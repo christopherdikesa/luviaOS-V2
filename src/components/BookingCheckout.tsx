@@ -214,6 +214,46 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
     }
   }
 
+  async function shareVoucher() {
+    if (!bookingId) return;
+    const fallback = window.open("about:blank", "_blank");
+    setBusy(true);
+    try {
+      const response = await fetch("/api/booking/voucher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ product, bookingId, firstName, lastName, title, detail, price: String(finalPrice ?? price), currency: finalCurrency }),
+      });
+      if (!response.ok) {
+        const result = await response.json() as { error?: string };
+        throw new Error(result.error ?? "Voucher indisponible.");
+      }
+      const blob = await response.blob();
+      const file = new File([blob], "voucher-" + bookingId + ".pdf", { type: "application/pdf" });
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        fallback?.close();
+        await navigator.share({ files: [file], title: "Voucher LuviaOS " + bookingId, text: "Réservation confirmée — " + title });
+        setMessage("Voucher partagé.");
+      } else {
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = file.name;
+        anchor.click();
+        URL.revokeObjectURL(url);
+        const wa = "https://wa.me/?text=" + shareText;
+        if (fallback) fallback.location.href = wa;
+        else window.location.href = wa;
+        setMessage("PDF téléchargé. WhatsApp est ouvert pour choisir le destinataire.");
+      }
+    } catch (error) {
+      fallback?.close();
+      setMessage(error instanceof Error ? error.message : "Partage impossible.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function sendEmail() {
     if (!emailTo.trim() || !bookingId) return;
     setBusy(true);
@@ -309,7 +349,7 @@ export function BookingCheckout({ product, offerId, title, detail, price, curren
             <button className="btn" type="button" onClick={() => window.print()}><FileDown size={16} /> Imprimer / PDF</button>
             <label>Envoyer la confirmation par email<input type="email" value={emailTo} onChange={event => setEmailTo(event.target.value)} placeholder="client@email.com" /></label>
             <button type="button" className="btn" disabled={busy || !emailTo} onClick={() => void sendEmail()}><Mail size={16} /> Envoyer par email</button>
-            <a className="btn" href={"https://wa.me/?text=" + shareText} target="_blank" rel="noreferrer"><MessageCircle size={16} /> Partager sur WhatsApp</a>
+            <button type="button" className="btn" disabled={busy} onClick={() => void shareVoucher()}><MessageCircle size={16} /> Partager le voucher PDF sur WhatsApp</button>
           </div>}
         </aside>
       </div>
