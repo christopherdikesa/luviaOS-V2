@@ -97,7 +97,7 @@ export async function POST(request:Request){
    const status=String(bookingData.status??booking.status??record.status);
    await updatePosSecureStatus(sessionId,status,record.booking_id);
    const internalStatus=status==="CONFIRMED"?"CONFIRMED":status==="CANCELLED"?"CANCELLED":"DRAFT";
-   await updateRows("luviaos_bookings",{provider_ref:"eq."+record.booking_id},{status:internalStatus,updated_at:new Date().toISOString(),details_json:{providerStatus:status}}).catch(()=>[]);
+   await updateRows("luviaos_bookings",{provider_ref:"eq."+record.booking_id},{status:internalStatus,updated_at:new Date().toISOString()}).catch(()=>[]);
    return NextResponse.json({bookingId:record.booking_id,status,booking:bookingData});
   }
   return jsonError("Action inconnue.");
