@@ -41,14 +41,15 @@ export async function POST(request:Request){
    }else{
     prebook=await hotelBookRequest<Record<string,unknown>>("/rates/prebook",{offerId,usePaymentSdk:true});
    }
-   const prebookId=String(prebook.prebookId??"");
-   const transactionId=String(prebook.transactionId??"");
-   const secretKey=String(prebook.secretKey??"");
+   const prebookData=(prebook.data&&typeof prebook.data==="object"?prebook.data:prebook) as Record<string,unknown>;
+   const prebookId=String(prebookData.prebookId??"");
+   const transactionId=String(prebookData.transactionId??"");
+   const secretKey=String(prebookData.secretKey??"");
    if(!prebookId||!transactionId||!secretKey)return jsonError("Le fournisseur n’a pas retourné une session de paiement complète.",502);
    const sessionId=randomUUID();
    const payload:Checkout={product,offerId,prebookId,transactionId,secretKey,guest,contact};
    await savePosSecureRecord(sessionId,"BOOKING_CHECKOUT",payload,"PREBOOKED");
-   return NextResponse.json({sessionId,prebookId,transactionId,clientSecret:secretKey,publishableKey:prebook.publishableKey??null,expiresAt:prebook.reservationExpiresAt??null,prebook});
+   return NextResponse.json({sessionId,prebookId,transactionId,clientSecret:secretKey,publishableKey:prebookData.publishableKey??null,expiresAt:prebookData.reservationExpiresAt??null,prebook:prebookData});
   }
   const sessionId=String(body.sessionId??"");
   if(!sessionId)return jsonError("Session de réservation manquante.");
@@ -61,20 +62,22 @@ export async function POST(request:Request){
    const booking=payload.product==="FLIGHT"
     ? await nuiteeRequest<Record<string,unknown>>("/flights/bookings",{prebookId:payload.prebookId,payment:{method:"TRANSACTION_ID",transactionId:payload.transactionId}})
     : await hotelBookRequest<Record<string,unknown>>("/rates/book",{prebookId:payload.prebookId,holder:{firstName:payload.guest.firstName,lastName:payload.guest.lastName,email:payload.contact.email},guests:[{occupancyNumber:1,firstName:payload.guest.firstName,lastName:payload.guest.lastName,email:payload.contact.email}],payment:{method:"TRANSACTION_ID",transactionId:payload.transactionId}});
-   const bookingId=String(booking.bookingId??booking.id??"");
+   const bookingData=(booking.data&&typeof booking.data==="object"?booking.data:booking) as Record<string,unknown>;
+   const bookingId=String(bookingData.bookingId??bookingData.id??booking.bookingId??"");
    if(!bookingId)return jsonError("Le fournisseur n’a pas retourné de référence de réservation.",502);
-   const status=String(booking.status??"PENDING_CONFIRMATION");
+   const status=String(bookingData.status??booking.status??"PENDING_CONFIRMATION");
    await updatePosSecureStatus(sessionId,status,bookingId);
-   return NextResponse.json({bookingId,status,booking});
+   return NextResponse.json({bookingId,status,booking:bookingData});
   }
   if(action==="status"){
    if(!record.booking_id)return jsonError("Réservation fournisseur non encore créée.",409);
    const booking=record.payload.product==="FLIGHT"
     ? await nuiteeRequest<Record<string,unknown>>("/flights/bookings/"+encodeURIComponent(record.booking_id))
     : await hotelBookRequest<Record<string,unknown>>("/bookings/"+encodeURIComponent(record.booking_id));
-   const status=String(booking.status??record.status);
+   const bookingData=(booking.data&&typeof booking.data==="object"?booking.data:booking) as Record<string,unknown>;
+   const status=String(bookingData.status??booking.status??record.status);
    await updatePosSecureStatus(sessionId,status,record.booking_id);
-   return NextResponse.json({bookingId:record.booking_id,status,booking});
+   return NextResponse.json({bookingId:record.booking_id,status,booking:bookingData});
   }
   return jsonError("Action inconnue.");
  }catch(error){return jsonError(error instanceof Error?error.message:"Échec de la réservation fournisseur.",502);}
