@@ -122,6 +122,7 @@ export function IntegrationsWorkspace() {
     }
   }
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(()=>{ void bootstrap(); },[]);
 
   useEffect(()=>{
