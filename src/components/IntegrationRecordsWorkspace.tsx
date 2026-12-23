@@ -35,6 +35,14 @@ export function IntegrationRecordsWorkspace({type}:{type:RecordType}) {
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(()=>{void load();},[type]);
+  useEffect(()=>{
+    if (type !== "email") return;
+    const params = new URLSearchParams(window.location.search);
+    const to = params.get("to");
+    const draftSubject = params.get("subject");
+    if (to) setRecipient(to);
+    if (draftSubject) setSubject(draftSubject);
+  },[type]);
 
   async function send(event:FormEvent) {
     event.preventDefault();
