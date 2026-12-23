@@ -151,10 +151,10 @@ export function IntegrationsWorkspace() {
     } finally { setUnlocking(false); setCheckingSession(false); }
   }
 
-  async function connect(item:Integration) {
+  async function connect(item:Integration, reauthorizeAccountId?:string) {
     setWorking(item.toolkit); setNotice(null);
     try {
-      const response=await fetch("/api/integrations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({toolkit:item.toolkit})});
+      const response=await fetch("/api/integrations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({toolkit:item.toolkit,reauthorizeAccountId})});
       const data=await response.json();
       if (!response.ok) throw new Error(data.error ?? "La connexion n’a pas pu démarrer.");
       window.location.assign(data.redirectUrl);
@@ -280,7 +280,7 @@ export function IntegrationsWorkspace() {
               <div className="int-account-list">
                 {item.accounts.map(account=><div className="int-account" key={account.id}>
                   <span className={account.status==="ACTIVE"?"active":account.status==="INITIALIZING"?"pending":"inactive"}><i/>{account.alias} · {account.status}</span>
-                  {account.status==="ACTIVE"?<button type="button" onClick={()=>void disconnect(account,item)} disabled={working===account.id} aria-label={"Déconnecter "+account.alias}><Unplug size={13}/></button>:<button type="button" onClick={()=>void connect(item)} disabled={working!==""}>Réautoriser</button>}
+                  {account.status==="ACTIVE"?<button type="button" onClick={()=>void disconnect(account,item)} disabled={working===account.id} aria-label={"Déconnecter "+account.alias}><Unplug size={13}/></button>:<button type="button" onClick={()=>void connect(item,account.id)} disabled={working!==""}>Réautoriser</button>}
                 </div>)}
               </div>
               <div className="int-card-footer">
