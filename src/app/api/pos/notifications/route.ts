@@ -18,7 +18,8 @@ export async function POST(request:Request) {
     if(channel==="whatsapp") {
       const token=process.env.WHATSAPP_CLOUD_API_TOKEN, phoneId=process.env.WHATSAPP_PHONE_NUMBER_ID;
       if(!token || !phoneId) return NextResponse.json({error:"WHATSAPP_CLOUD_API_TOKEN et WHATSAPP_PHONE_NUMBER_ID doivent être configurés."},{status:503});
-      const response=await fetch("https://graph.facebook.com/v22.0/"+encodeURIComponent(phoneId)+"/messages",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({messaging_product:"whatsapp",recipient_type:"individual",to,type:"text",text:{preview_url:false,body:message}}),cache:"no-store"});
+      const graphVersion=process.env.WHATSAPP_GRAPH_API_VERSION || "v27.0";
+      const response=await fetch("https://graph.facebook.com/"+graphVersion+"/"+encodeURIComponent(phoneId)+"/messages",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({messaging_product:"whatsapp",recipient_type:"individual",to,type:"text",text:{preview_url:false,body:message}}),cache:"no-store"});
       const data=await response.json() as {messages?:Array<{id?:string}>;error?:{message?:string}};
       if(!response.ok) return NextResponse.json({error:data.error?.message ?? "Échec de l’envoi WhatsApp."},{status:502});
       return NextResponse.json({success:true,provider:"whatsapp-cloud",messageId:data.messages?.[0]?.id});
