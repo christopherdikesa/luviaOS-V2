@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Check, CircleAlert, Cloud, ExternalLink, Filter, Link2, LoaderCircle, Plug, RefreshCw, Search, Settings2, ShieldCheck, X } from "lucide-react";
+import { Check, CircleAlert, Cloud, ExternalLink, Filter, Link2, LoaderCircle, RefreshCw, Search, Settings2, ShieldCheck, X } from "lucide-react";
 
 type Account = { id: string; alias: string; status: string };
 type Integration = {
