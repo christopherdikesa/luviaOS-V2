@@ -139,7 +139,7 @@ export function PosWorkspace({ customers }: { customers: Customer[] }) {
         </div>
         <p className="pos-payment-note">La saisie espèces/virement est une déclaration manuelle, pas une transaction vérifiée. Stripe est utilisé dans le checkout Nuitee des vols. Carte hors Nuitee et Mobile Money restent désactivés.</p>
         {service === "FLIGHT" && <NuiteeFlightCheckout passengers={passengers} customerEmail={selectedCustomer?.email ?? ""} customerPhone={selectedCustomer?.phone ?? ""}/>}
-        <label className="pos-confirm"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/> Le client a vérifié et confirmé l&apos;orthographe des noms, les dates et la destination. J'ai vérifié le paiement reçu.</label>
+        <label className="pos-confirm"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/> Le client a vérifié et confirmé l&apos;orthographe des noms, les dates et la destination. J&apos;ai vérifié le paiement reçu.</label>
         {paidAmount > amount && <p className="pos-alert">Le montant reçu dépasse le total du dossier.</p>}
         <form action={createPosBooking} className="pos-actions">
           <input type="hidden" name="customerId" value={customerId}/><input type="hidden" name="title" value={title}/><input type="hidden" name="currency" value={currency}/>
