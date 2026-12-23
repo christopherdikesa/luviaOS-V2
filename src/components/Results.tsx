@@ -1,6 +1,7 @@
 import { selectRows } from "@/lib/supabase";
 import { quoteFromSearch } from "@/lib/actions";
 import { FlightResultsClient } from "@/components/FlightResultsClient";
+import { ExperienceResultsClient } from "@/components/ExperienceResultsClient";
 
 export type AirlineResult = { code: string; name: string; logo?: string };
 export type Result = {
@@ -21,13 +22,14 @@ export type Result = {
 };
 type Customer = { id: string; full_name: string };
 
-export async function Results({ load }: { load: () => Promise<Result[]> }) {
+export async function Results({ load, passengerCount = 1, passengerTypes, variant = "flights" }: { load: () => Promise<Result[]>; passengerCount?: number; passengerTypes?: number[]; variant?: "flights" | "experiences" }) {
   let rows: Result[];
   try { rows = await load(); }
   catch (e) { return <p className="notice" role="alert">{e instanceof Error ? e.message : "Recherche impossible."}</p>; }
   if (!rows.length) return <p className="empty">Aucune offre disponible pour cette recherche. Essayez d’autres dates ou vérifiez les paramètres du trajet.</p>;
+  if (variant === "experiences") return <ExperienceResultsClient rows={rows}/>;
   const customers = await selectRows<Customer>("luviaos_customers", { select: "id,full_name", order: "full_name.asc" });
-  return <FlightResultsClient rows={rows} customers={customers}/>;
+  return <FlightResultsClient rows={rows} customers={customers} passengerCount={passengerCount} passengerTypes={passengerTypes}/>;
 }
 
 export function QuoteForm({ r, customers }: { r: Result; customers: Customer[] }) {

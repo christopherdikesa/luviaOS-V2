@@ -50,21 +50,29 @@ The migration `202612220002_single_workspace_no_auth.sql` changes only these thr
 - `/integrations` lists connectors by workflow category and starts hosted Composio authorization flows. Configure `COMPOSIO_API_KEY` server-side and create enabled auth configs for the toolkits you intend to use. `COMPOSIO_USER_ID` defaults to `luviaos-workspace` for this shared development workspace.
 - Customer, quote, booking, dashboard, finance and other agency data continue to use the existing Supabase integration.
 
-## POS checkout integrations
+## Integrated booking flow
 
-The POS includes the following integration boundaries:
+There is no separate point-of-sale search screen. Reservation starts from the existing live product journey:
 
-- Passport photo OCR: Google Cloud Vision receives the selected image for text extraction. LuviaOS does not persist the uploaded image. The extracted text is parsed locally and must be checked against the original document.
-- Flight booking: Nuitee Connect flow is `verify → prebook → Stripe confirmation → bookings → status reconciliation`. The airline ticket is not shown as issued until Nuitee reports `CONFIRMED`.
-- Stripe: Nuitee creates the payment intent during prebook. The browser confirms the returned client secret with Stripe.js; the server then calls Nuitee bookings using the matching transaction ID. This is not a separate LuviaOS direct-charge integration.
-- Notifications: Email uses Resend. WhatsApp uses Meta WhatsApp Cloud API. WhatsApp free-form messages require an eligible customer-service window; approved templates are needed outside it.
-- Mobile Money is deliberately not enabled yet. The payment boundary is kept separate so providers can be added later without treating a manual payment note as a verified transaction.
+- Hotels: search results → hotel details → room/rate selection → `/booking/checkout`.
+- Flights: live search results → itinerary details → selected offer → `/booking/checkout`.
+- The checkout asks for the traveler/contact identity, supports passport-photo OCR, rechecks availability and price with Nuitee, creates a temporary prebook, then confirms payment and booking.
+- Hotel booking uses Nuitee `/rates/prebook` → payment → `/rates/book`. Flight booking uses `/flights/verify` → `/flights/prebooks` → payment → `/flights/bookings`.
+- Passenger and checkout data are encrypted with AES-256-GCM in the server-only secure booking store. The uploaded passport image is sent to Google Cloud Vision for OCR and is not persisted by LuviaOS.
+- The booking confirmation screen exposes a printable voucher (browser Print → Save as PDF), email delivery through Resend, and a WhatsApp share link that opens WhatsApp so the operator can choose the recipient.
 
-Configure these server-side variables before enabling the integrations: `NUITEE_API_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `GOOGLE_VISION_API_KEY`, `RESEND_API_KEY`, `LUVIAOS_EMAIL_FROM`, `WHATSAPP_CLOUD_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`), `LUVIAOS_PII_ENCRYPTION_KEY`, and `LUVIAOS_INTEGRATIONS_ACCESS_TOKEN`. The integrations access token protects the POS API routes through an HttpOnly session cookie.
+## Payment and supplier coverage
 
-The secure POS table denies access to `anon` and `authenticated` roles. Passenger and checkout payloads are encrypted with AES-256-GCM before being stored; the service-role key and encryption key must remain server-only. Generate a unique 32-byte encryption key and store it as base64 or 64-character hex. Never commit real keys to Git.
+- Current bookable supplier flows in this checkout: Nuitee flights and hotels.
+- Nuitee's customer payment flow currently uses the Stripe PaymentIntent returned by its prebook endpoint. This is the supplier's payment integration, not an independent LuviaOS payment gateway.
+- Bank transfer, PayPal and Mobile Money are not yet wired as real payment providers. They must not be shown as paid until the selected provider confirms settlement. Mobile Money requires selecting an aggregator/provider and obtaining its credentials.
+- Experiences currently have search only; their booking-options → prebook → payment → book flow still needs to be connected.
+- Cars and buses have no supplier search/booking API connected in this repository yet. Do not present manual records as supplier reservations.
+- Nuitee can return `PENDING_CONFIRMATION`; a voucher is presented as confirmed only after the provider returns `CONFIRMED`.
 
-The secure checkout migration has been applied to the linked Supabase project. Apply the same migration in any separate staging or production project before flight checkout can store sessions. This single-workspace password gate is a transitional control, not a replacement for per-agent/per-tenant Supabase Auth and tenant RLS. Do not use it as the final production identity model.
+Configure server-side variables before enabling live booking: `NUITEE_API_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `GOOGLE_VISION_API_KEY`, `RESEND_API_KEY`, `LUVIAOS_EMAIL_FROM`, `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`), `LUVIAOS_PII_ENCRYPTION_KEY`, and `LUVIAOS_INTEGRATIONS_ACCESS_TOKEN`. Never commit real keys to Git.
+
+The secure booking table denies access to `anon` and `authenticated` roles. Passenger and checkout payloads are encrypted before storage; the service-role key and encryption key must remain server-only. Generate a unique 32-byte encryption key and store it as base64 or 64-character hex.
 
 ## Security notes
 

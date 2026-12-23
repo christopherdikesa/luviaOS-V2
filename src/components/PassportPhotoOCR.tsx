@@ -10,7 +10,7 @@ export function PassportPhotoOCR({onText}:{onText:(text:string)=>void}) {
     setBusy(true);setMessage("Lecture OCR en cours…");
     try{
       const dataUrl=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Lecture du fichier impossible."));reader.readAsDataURL(file);});
-      const response=await fetch("/api/pos/passport-ocr",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageBase64:dataUrl})});
+      const response=await fetch("/api/booking/passport-ocr",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageBase64:dataUrl})});
       const data=await response.json() as {text?:string;error?:string};
       if(!response.ok)throw new Error(data.error??"OCR indisponible.");
       if(!data.text?.trim())throw new Error("Aucun texte détecté. Essayez une photo nette, cadrée sur la page identité.");

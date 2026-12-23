@@ -19,6 +19,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Q> 
       <label>Devise<select name="currency" defaultValue={q.currency ?? "USD"}><option>USD</option><option>EUR</option></select></label>
       <button className="btn">Chercher</button>
     </form>
-    {q.text && <Results load={() => search(q)}/>}
+    {q.text && <Results variant="experiences" load={() => search(q)}/>}
   </main>;
 }

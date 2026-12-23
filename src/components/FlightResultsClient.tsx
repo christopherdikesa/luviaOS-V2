@@ -11,7 +11,7 @@ type Customer = { id: string; full_name: string };
 type SortMode = "price-asc" | "price-desc" | "stops-asc" | "duration-asc" | "departure-asc";
 const airlineName = (row: Result, code: string) => row.airlines?.find(item => item.code === code)?.name ?? code;
 
-export function FlightResultsClient({ rows, customers }: { rows: Result[]; customers: Customer[] }) {
+export function FlightResultsClient({ rows, customers, passengerCount = 1, passengerTypes }: { rows: Result[]; customers: Customer[]; passengerCount?: number; passengerTypes?: number[] }) {
   const [sort, setSort] = useState<SortMode>("price-asc");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [maxPrice, setMaxPrice] = useState("");
@@ -49,11 +49,10 @@ export function FlightResultsClient({ rows, customers }: { rows: Result[]; custo
 
   const toggleAirline = (code: string) => setAirlines(current => current.includes(code) ? current.filter(item => item !== code) : [...current, code]);
   const clearFilters = () => { setMaxPrice(""); setMaxStops("any"); setDeparture("any"); setAirlines([]); };
-  const posHref = (row: Result) => {
-    const params = new URLSearchParams({ offerId: row.id, price: String(row.price), currency: row.currency, title: row.title, origin: row.leg?.from ?? "", destination: row.leg?.to ?? "", departureDate: row.departureTimestamp ? new Date(row.departureTimestamp).toISOString().slice(0, 10) : "" });
-    return "/pos?" + params.toString();
+  const bookingHref = (row: Result) => {
+    const params = new URLSearchParams({ type: "FLIGHT", offerId: row.id, price: String(row.price), currency: row.currency, title: row.title, detail: row.detail, passengerCount: String(passengerCount), passengerTypes: (passengerTypes ?? Array.from({length:passengerCount},()=>0)).join(",") });
+    return "/booking/checkout?" + params.toString();
   };
-
   return <section className="interactive-results">
     <div className="results-toolbar">
       <div className="results-count"><strong>{sorted.length} / {rows.length}</strong><span>vols disponibles</span></div>
@@ -106,7 +105,7 @@ export function FlightResultsClient({ rows, customers }: { rows: Result[]; custo
       <b className="flight-title">{row.title}</b><span className="flight-detail">{row.detail}</span>
       <em>{money(Math.round(row.price * 100), row.currency)}</em>
       {row.more && <details><summary>Détail du trajet</summary><ol>{row.more.map(item => <li key={item}>{item}</li>)}</ol></details>}
-      <QuoteFromSearchForm r={row} customers={customers}/><Link className="btn" href={posHref(row)}>Sélectionner pour le POS</Link>
+      <div className="flight-result-actions"><QuoteFromSearchForm r={row} customers={customers}/><Link className="btn" href={bookingHref(row)}>Réserver</Link></div>
     </div></li>)}</ul>
     {!sorted.length && <p className="empty">Aucune offre ne correspond à ces filtres. Élargissez votre budget ou réinitialisez les critères.</p>}
   </section>;

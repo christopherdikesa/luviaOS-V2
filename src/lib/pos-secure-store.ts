@@ -34,7 +34,7 @@ async function db(path: string, init: RequestInit = {}) {
 export async function savePosSecureRecord(id: string, type: string, payload: unknown, status: string, bookingId?: string) {
   const rows = await db("luviaos_pos_secure_records?on_conflict=id", {
     method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" },
-    body: JSON.stringify({ id, record_type: type, payload_encrypted: encryptPosPayload(payload), status, booking_id: bookingId ?? null, updated_at: new Date().toISOString(), expires_at: type === "FLIGHT_CHECKOUT" ? new Date(Date.now() + 30 * 60 * 1000).toISOString() : null }),
+    body: JSON.stringify({ id, record_type: type, payload_encrypted: encryptPosPayload(payload), status, booking_id: bookingId ?? null, updated_at: new Date().toISOString(), expires_at: (type === "FLIGHT_CHECKOUT" || type === "BOOKING_CHECKOUT") ? new Date(Date.now() + 30 * 60 * 1000).toISOString() : null }),
   }) as Array<{id:string}>;
   return rows[0];
 }
