@@ -199,7 +199,9 @@ async function search(q: Q): Promise<Loaded> {
       if (!offer || typeof price !== "number") continue;
       if (Number.isFinite(maxPrice) && maxPrice > 0 && price > maxPrice) continue;
 
-      const params = detailsUrl(q, pair.checkin, pair.checkout, requestSessionId);
+      const baseSessionId = one(q.sessionId).trim();
+      const resultSessionId = baseSessionId ? baseSessionId.slice(0, 25) + "-" + pair.checkin.replace(/-/g, "") + "-" + pair.checkout.replace(/-/g, "") : "";
+      const params = detailsUrl(q, pair.checkin, pair.checkout, resultSessionId);
       const href = "/hotels/" + encodeURIComponent(hotelRates.hotelId) + "?" + params.toString();
       const hotelResult: HotelResult = {
         hotelId: hotelRates.hotelId,
