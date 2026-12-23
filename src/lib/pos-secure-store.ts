@@ -47,6 +47,6 @@ export async function getPosSecureRecord<T>(id: string) {
 }
 export async function updatePosSecureStatus(id: string, status: string, bookingId?: string) {
   await db("luviaos_pos_secure_records?id=eq." + encodeURIComponent(id), {
-    method: "PATCH", body: JSON.stringify({ status, ...(bookingId ? { booking_id: bookingId } : {}), updated_at: new Date().toISOString() }),
+    method: "PATCH", body: JSON.stringify({ status, ...(bookingId ? { booking_id: bookingId } : {}), expires_at: null, updated_at: new Date().toISOString() }),
   });
 }
