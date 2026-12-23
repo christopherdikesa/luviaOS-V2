@@ -6,7 +6,7 @@ export function PosNotifications({email,phone,bookingReference,message}:{email:s
  async function send(channel:"email"|"whatsapp",to:string) {
   if(!to){setNotice("Coordonnée du client manquante.");return;}
   setBusy(true);setNotice("Envoi en cours…");
-  try{const response=await fetch("/api/pos/notifications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channel,to,subject:"Votre réservation LuviaOS "+bookingReference,message})});const data=await response.json() as {error?:string;success?:boolean};if(!response.ok)throw new Error(data.error??"Échec d’envoi.");setNotice(channel==="email"?"Email envoyé.":"Message WhatsApp envoyé.");}
+  try{const recipient=channel==="whatsapp"?to.replace(/\\D/g,""):to;const response=await fetch("/api/pos/notifications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channel,to:recipient,subject:"Votre réservation LuviaOS "+bookingReference,message})});const data=await response.json() as {error?:string;success?:boolean};if(!response.ok)throw new Error(data.error??"Échec d’envoi.");setNotice(channel==="email"?"Email envoyé.":"Message WhatsApp envoyé.");}
   catch(e){setNotice(e instanceof Error?e.message:"Erreur d’envoi.");}finally{setBusy(false);}
  }
  return <div className="pos-mrz" style={{marginTop:16}}>
