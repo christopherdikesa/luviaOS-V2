@@ -12,7 +12,7 @@ type SortMode = "price-asc" | "price-desc" | "stars-desc" | "center-asc";
 
 const distanceLabel = (value: number) => value < 1 ? Math.round(value * 1000) + " m du centre" : value.toFixed(1).replace(".", ",") + " km du centre";
 
-export function HotelResultsClient({ rows, customers }: { rows: HotelResult[]; customers: Customer[] }) {
+export function HotelResultsClient({ rows, customers, hasMore, nextHref }: { rows: HotelResult[]; customers: Customer[]; hasMore: boolean; nextHref: string }) {
   const [sort, setSort] = useState<SortMode>("price-asc");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [maxPrice, setMaxPrice] = useState("");
@@ -111,5 +111,6 @@ export function HotelResultsClient({ rows, customers }: { rows: HotelResult[]; c
       })}
     </div>
     {!sorted.length && <p className="empty">Aucun hôtel ne correspond à ces filtres. Élargissez votre budget ou réinitialisez les critères.</p>}
+    {hasMore && <div className="hotel-load-more"><Link className="btn" href={nextHref}>Charger plus d&apos;hôtels</Link></div>}
   </section>;
 }
