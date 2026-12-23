@@ -46,7 +46,7 @@ function parseOccupancies(q: Q): Room[] {
   const rooms = Array.from({ length: count }, (_, index) => {
     const adultsValue = one(q["room" + index + "Adults"]) || (index === 0 ? one(q.adults) : "2");
     const adults = Number(adultsValue || 2);
-    const children = many(q["room" + index + "ChildAge"]).map(Number);
+    const children = many(q["room" + index + "ChildAge"]).map(value => value.trim() === "" ? Number.NaN : Number(value));
     if (!Number.isInteger(adults) || adults < 1 || adults > 8) throw new Error("Chaque chambre doit contenir entre 1 et 8 adultes.");
     if (children.some(age => !Number.isInteger(age) || age < 0 || age > 17)) throw new Error("L'âge de chaque enfant doit être compris entre 0 et 17 ans.");
     return { adults, children };
@@ -54,7 +54,7 @@ function parseOccupancies(q: Q): Room[] {
   return rooms;
 }
 
-function detailsUrl(q: Q, checkin: string, checkout: string) {
+function detailsUrl(q: Q, checkin: string, checkout: string, sessionId?: string) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(q)) {
     if (Array.isArray(value)) value.forEach(item => params.append(key, item));
@@ -63,6 +63,7 @@ function detailsUrl(q: Q, checkin: string, checkout: string) {
   params.set("checkin", checkin);
   params.set("checkout", checkout);
   params.set("flexDays", "0");
+  if (sessionId) params.set("sessionId", sessionId);
   return params;
 }
 
@@ -121,6 +122,8 @@ async function search(q: Q): Promise<Loaded> {
     .filter(pair => pair.checkin >= today);
 
   const requests = datePairs.map(async pair => {
+    const baseSessionId = one(q.sessionId).trim();
+    const requestSessionId = baseSessionId ? baseSessionId.slice(0, 25) + "-" + pair.checkin.replace(/-/g, "") + "-" + pair.checkout.replace(/-/g, "") : "";
     const body: Record<string, unknown> = {
       checkin: pair.checkin,
       checkout: pair.checkout,
@@ -133,7 +136,7 @@ async function search(q: Q): Promise<Loaded> {
       maxRatesPerHotel: 1,
       includeHotelData: true,
       sort: [{ field: sortBy, direction: sortBy === "price" ? "ascending" : "descending" }],
-      ...(one(q.sessionId) ? { sessionId: one(q.sessionId) } : {}),
+      ...(requestSessionId ? { sessionId: requestSessionId } : {}),
     };
 
     if (!semanticSearch && (placeKind === "hotel" || placeKind === "lodging")) body.hotelName = placeLabel;
@@ -196,7 +199,7 @@ async function search(q: Q): Promise<Loaded> {
       if (!offer || typeof price !== "number") continue;
       if (Number.isFinite(maxPrice) && maxPrice > 0 && price > maxPrice) continue;
 
-      const params = detailsUrl(q, pair.checkin, pair.checkout);
+      const params = detailsUrl(q, pair.checkin, pair.checkout, requestSessionId);
       const href = "/hotels/" + encodeURIComponent(hotelRates.hotelId) + "?" + params.toString();
       const hotelResult: HotelResult = {
         hotelId: hotelRates.hotelId,
