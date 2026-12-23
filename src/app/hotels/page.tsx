@@ -74,6 +74,8 @@ async function search(q: Q): Promise<Loaded> {
   const longitude = Number(one(q.placeLng));
   const hasCoordinates = Number.isFinite(latitude) && Number.isFinite(longitude) && one(q.placeLat) !== "" && one(q.placeLng) !== "";
   const aiSearch = one(q.aiSearch).trim();
+  const businessTrip = one(q.businessTrip) === "1";
+  const semanticSearch = [aiSearch, businessTrip ? "business-friendly hotel with reliable Wi-Fi, early breakfast and business services" : ""].filter(Boolean).join(", ");
   if (!placeId && !hasCoordinates) throw new Error("Choisissez une destination ou utilisez « Autour de moi ».");
 
   const checkin = one(q.checkin);
@@ -97,6 +99,20 @@ async function search(q: Q): Promise<Loaded> {
   const limit = 30;
   const flexDays = [0, 1, 3].includes(Number(one(q.flexDays))) ? Number(one(q.flexDays)) : 0;
 
+  let searchLatitude = hasCoordinates ? latitude : NaN;
+  let searchLongitude = hasCoordinates ? longitude : NaN;
+  let searchCity = one(q.placeCity);
+  let searchCountry = one(q.placeCountry).toUpperCase();
+  if (semanticSearch && !hasCoordinates && placeId) {
+    const placeDetails = await nuiteeRequest<{ data?: { cityName?: string; city?: string; countryCode?: string; country?: { code?: string }; latitude?: number; longitude?: number; location?: { lat?: number; lng?: number; latitude?: number; longitude?: number }; geometry?: { location?: { lat?: number; lng?: number; latitude?: number; longitude?: number } } } }>("/data/places/" + encodeURIComponent(placeId) + "?language=fr").catch(() => null);
+    const detail = placeDetails?.data;
+    const location = detail?.location ?? detail?.geometry?.location ?? {};
+    searchLatitude = Number(location.lat ?? location.latitude ?? detail?.latitude);
+    searchLongitude = Number(location.lng ?? location.longitude ?? detail?.longitude);
+    searchCity = searchCity || detail?.cityName || detail?.city || "";
+    searchCountry = searchCountry || detail?.countryCode || detail?.country?.code || "";
+  }
+
   const dateOffsets = [0];
   for (let step = 1; step <= flexDays; step++) dateOffsets.push(-step, step);
   const today = new Date().toISOString().slice(0, 10);
@@ -117,9 +133,10 @@ async function search(q: Q): Promise<Loaded> {
       maxRatesPerHotel: 1,
       includeHotelData: true,
       sort: [{ field: sortBy, direction: sortBy === "price" ? "ascending" : "descending" }],
+      ...(one(q.sessionId) ? { sessionId: one(q.sessionId) } : {}),
     };
 
-    if (placeKind === "hotel" || placeKind === "lodging") body.hotelName = placeLabel;
+    if (!semanticSearch && (placeKind === "hotel" || placeKind === "lodging")) body.hotelName = placeLabel;
     if (one(q.refundableRatesOnly) === "1" || one(q.refundableRatesOnly) === "true") body.refundableRatesOnly = true;
     if (one(q.boardType)) body.boardType = one(q.boardType);
     if (stars.length) body.starRating = stars;
@@ -132,15 +149,15 @@ async function search(q: Q): Promise<Loaded> {
     if (loyaltyProgram) body.loyaltyProgram = loyaltyProgram;
     if (loyaltyProgram && loyaltyMembershipId) body.loyaltyProgramDetails = [{ programId: loyaltyProgram, membershipId: loyaltyMembershipId }];
 
-    if (aiSearch) {
-      body.aiSearch = aiSearch + (placeLabel && placeKind !== "coordinates" ? " in " + placeLabel : "");
-      if (hasCoordinates) {
-        body.latitude = latitude;
-        body.longitude = longitude;
+    if (semanticSearch) {
+      body.aiSearch = semanticSearch + (placeLabel && placeKind !== "coordinates" ? " in " + placeLabel : "");
+      if (Number.isFinite(searchLatitude) && Number.isFinite(searchLongitude)) {
+        body.latitude = searchLatitude;
+        body.longitude = searchLongitude;
         body.radius = Number(one(q.radius)) || 15000;
-      } else if (one(q.placeCity) && one(q.placeCountry)) {
-        body.cityName = one(q.placeCity);
-        body.countryCode = one(q.placeCountry).toUpperCase();
+      } else if (searchCity && searchCountry) {
+        body.cityName = searchCity;
+        body.countryCode = searchCountry;
       }
     } else if (hasCoordinates) {
       body.latitude = latitude;
@@ -243,6 +260,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Q> 
     maxPrice: one(q.maxPrice),
     sortBy: one(q.sortBy) || "top_picks",
     flexDays: one(q.flexDays) || "0",
+    sessionId: one(q.sessionId),
     businessTrip: one(q.businessTrip) === "1",
     aiSearch: one(q.aiSearch),
     loyaltyProgram: one(q.loyaltyProgram),
