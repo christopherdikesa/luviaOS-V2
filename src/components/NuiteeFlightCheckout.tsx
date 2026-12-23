@@ -10,7 +10,7 @@ export function NuiteeFlightCheckout({passengers,customerEmail,customerPhone}:{p
  const [offerId,setOfferId]=useState(""),[email,setEmail]=useState(""),[phoneCode,setPhoneCode]=useState("+243"),[phone,setPhone]=useState("");
  const [nationality,setNationality]=useState(""),[gender,setGender]=useState(""),[issueCountry,setIssueCountry]=useState("");
  const [sessionId,setSessionId]=useState(""),[transactionId,setTransactionId]=useState(""),[clientSecret,setClientSecret]=useState("");
- const [status,setStatus]=useState(""),[bookingStatus,setBookingStatus]=useState(""),[bookingId,setBookingId]=useState(""),[busy,setBusy]=useState(false);
+ const [status,setStatus]=useState(""),[verifiedPrice,setVerifiedPrice]=useState(""),[bookingStatus,setBookingStatus]=useState(""),[bookingId,setBookingId]=useState(""),[busy,setBusy]=useState(false);
  const stripeRef=useRef<StripeInstance|null>(null),cardRef=useRef<StripeCard|null>(null);
  useEffect(()=>{
   const key=process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
@@ -26,7 +26,7 @@ export function NuiteeFlightCheckout({passengers,customerEmail,customerPhone}:{p
   if(!response.ok)throw new Error(String(data.error??"Échec du checkout."));
   return data;
  }
- async function verify(){setBusy(true);setStatus("Vérification du tarif…");try{const d=await post("verify",{offerId});setSessionId(String(d.sessionId));setStatus("Tarif vérifié. La pré-réservation peut être lancée.");}catch(e){setStatus(e instanceof Error?e.message:"Erreur.");}finally{setBusy(false);}}
+ async function verify(){setBusy(true);setStatus("Vérification du tarif…");try{const d=await post("verify",{offerId});setSessionId(String(d.sessionId));const offer=d.verifiedOffer as {pricing?:{display?:{total?:number;currency?:string}};total?:number;currency?:string;displayPrice?:number};const amount=offer?.pricing?.display?.total??offer?.total??offer?.displayPrice;const currency=offer?.pricing?.display?.currency??offer?.currency??"";setVerifiedPrice(typeof amount==="number"?(currency+" "+amount).trim():"Tarif confirmé par Nuitee; vérifier le détail dans le résultat.");setStatus("Tarif vérifié. La pré-réservation peut être lancée.");}catch(e){setStatus(e instanceof Error?e.message:"Erreur.");}finally{setBusy(false);}}
  async function prebook(){setBusy(true);setStatus("Pré-réservation auprès du fournisseur…");try{
   const rows=passengers.map(p=>({passengerType:0,firstName:p.firstName,lastName:p.lastName,birthday:p.dateOfBirth,gender,nationality,documentType:"passport",documentNumber:p.passportNumber,documentExpiry:p.passportExpiry,documentIssueCountry:issueCountry}));
   const d=await post("prebook",{passengers:rows,contact:{firstName:rows[0]?.firstName,lastName:rows[0]?.lastName,name:rows.map(p=>p.firstName+" "+p.lastName).join(" / "),email,phoneCountryCode:phoneCode,phoneNumber:phone}});
@@ -61,6 +61,7 @@ export function NuiteeFlightCheckout({passengers,customerEmail,customerPhone}:{p
    <div className="pos-eyebrow">PAIEMENT STRIPE</div><div id="nuitee-stripe-card" style={{padding:13,border:"1px solid #dfe4eb",borderRadius:8,marginTop:8}}/>
    {clientSecret&&<button type="button" className="pos-add-passenger" style={{marginTop:10}} disabled={busy} onClick={()=>void payAndBook()}><CreditCard size={15}/> 3. Payer et demander l’émission</button>}
   </div>
+  {verifiedPrice&&<p className="pos-inline-note">Prix vérifié par Nuitee : <b>{verifiedPrice}</b></p>}
   {status&&<p className="pos-inline-note"><ShieldCheck size={15}/>{status}</p>}
   {bookingId&&<div style={{marginTop:12}}><button type="button" className="pos-add-passenger" disabled={busy} onClick={()=>void refreshStatus()}><RefreshCw size={15}/> Actualiser le statut du billet</button><small>Référence fournisseur : {bookingId} · Statut : {bookingStatus||"en attente"}</small></div>}
   {bookingId&&bookingStatus.toUpperCase()==="CONFIRMED"&&<PosNotifications email={customerEmail} phone={customerPhone} bookingReference={bookingId} message={"Votre réservation est confirmée. Référence : "+bookingId+". Merci d’avoir choisi votre agence."}/> }
