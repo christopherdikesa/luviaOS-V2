@@ -7,7 +7,7 @@ import { getPosSecureRecord, savePosSecureRecord, updatePosSecureStatus } from "
 export const dynamic = "force-dynamic";
 type Product = "FLIGHT" | "HOTEL";
 type Guest = { firstName:string; lastName:string; birthday?:string; gender?:string; nationality?:string; documentType?:"passport"; documentNumber?:string; documentExpiry?:string; documentIssueCountry?:string; passengerType?:number };
-type Checkout = { product:Product; offerId:string; prebookId:string; transactionId:string; secretKey:string; guest:Guest; contact:{email:string;phoneCountryCode:string;phoneNumber:string}; bookingId?:string };
+type Checkout = { product:Product; offerId:string; prebookId:string; transactionId:string; secretKey:string; guest:Guest; contact:{email:string;phoneCountryCode:string;phoneNumber:string}; finalPrice?:number; currency?:string; bookingId?:string };
 const jsonError=(message:string,status=400)=>NextResponse.json({error:message},{status});
 async function hotelBookRequest<T>(path:string,body?:unknown):Promise<T>{
  const key=process.env.NUITEE_API_KEY||process.env.LITEAPI_KEY;
@@ -47,9 +47,14 @@ export async function POST(request:Request){
    const secretKey=String(prebookData.secretKey??"");
    if(!prebookId||!transactionId||!secretKey)return jsonError("Le fournisseur n’a pas retourné une session de paiement complète.",502);
    const sessionId=randomUUID();
-   const payload:Checkout={product,offerId,prebookId,transactionId,secretKey,guest,contact};
+   const pricing=prebookData.pricing&&typeof prebookData.pricing==="object"?prebookData.pricing as Record<string,unknown>:{};
+   const display=pricing.display&&typeof pricing.display==="object"?pricing.display as Record<string,unknown>:{};
+   const parsedPrice=Number(prebookData.price??prebookData.sellingPriceToUser??display.total);
+   const finalPrice=Number.isFinite(parsedPrice)&&parsedPrice>0?parsedPrice:undefined;
+   const finalCurrency=String(prebookData.currency??display.currency??body.currency??"").toUpperCase();
+   const payload:Checkout={product,offerId,prebookId,transactionId,secretKey,guest,contact,finalPrice,currency:finalCurrency};
    await savePosSecureRecord(sessionId,"BOOKING_CHECKOUT",payload,"PREBOOKED");
-   return NextResponse.json({sessionId,prebookId,transactionId,clientSecret:secretKey,publishableKey:prebookData.publishableKey??null,expiresAt:prebookData.reservationExpiresAt??null,prebook:prebookData});
+   return NextResponse.json({sessionId,prebookId,transactionId,clientSecret:secretKey,publishableKey:prebookData.publishableKey??null,expiresAt:prebookData.reservationExpiresAt??null,finalPrice,finalCurrency,prebook:prebookData});
   }
   const sessionId=String(body.sessionId??"");
   if(!sessionId)return jsonError("Session de réservation manquante.");
