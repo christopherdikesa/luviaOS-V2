@@ -172,7 +172,7 @@ async function search(q: Q): Promise<Result[]> {
       price,
       currency: resultCurrency,
     }];
-  }).sort((a, b) => a.price - b.price).slice(0, 30);
+  }).sort((a, b) => a.price - b.price);
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<Q> }) {
