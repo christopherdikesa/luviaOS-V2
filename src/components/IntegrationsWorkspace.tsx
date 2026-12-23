@@ -253,7 +253,7 @@ export function IntegrationsWorkspace() {
         <span>{notice.text}</span><button type="button" onClick={()=>setNotice(null)} aria-label="Fermer"><X size={14}/></button>
       </div>}
       {snapshot?.error && <div className="int-error"><AlertCircle size={16}/>{snapshot.error}</div>}
-      {snapshot && !snapshot.configured && <div className="int-error"><AlertCircle size={16}/>COMPOSIO_API_KEY n’est pas disponible sur cet environnement.</div>}
+      {snapshot && !snapshot.configured && <div className="int-error"><AlertCircle size={16}/>Les connexions ne sont pas encore activées. Demandez à votre administrateur d’ajouter la clé Composio.</div>}
 
       <nav className="int-tabs" aria-label="Espaces intégrations">
         {tabs.map(item=>{const Icon=item.icon;return <button type="button" key={item.id} className={tab===item.id?"active":""} onClick={()=>setTab(item.id)}><Icon size={15}/>{item.label}</button>;})}
