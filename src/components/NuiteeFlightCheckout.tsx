@@ -8,7 +8,7 @@ type StripeCard={mount:(selector:string)=>void;destroy:()=>void};
 type Passenger={firstName:string;lastName:string;dateOfBirth:string;passportNumber:string;passportExpiry:string};
 export function NuiteeFlightCheckout({passengers,customerEmail,customerPhone}:{passengers:Passenger[];customerEmail:string;customerPhone:string}) {
  const [offerId,setOfferId]=useState(""),[email,setEmail]=useState(""),[phoneCode,setPhoneCode]=useState("+243"),[phone,setPhone]=useState("");
- const [nationality,setNationality]=useState("CD"),[gender,setGender]=useState("M"),[issueCountry,setIssueCountry]=useState("CD");
+ const [nationality,setNationality]=useState(""),[gender,setGender]=useState(""),[issueCountry,setIssueCountry]=useState("");
  const [sessionId,setSessionId]=useState(""),[transactionId,setTransactionId]=useState(""),[clientSecret,setClientSecret]=useState("");
  const [status,setStatus]=useState(""),[bookingStatus,setBookingStatus]=useState(""),[bookingId,setBookingId]=useState(""),[busy,setBusy]=useState(false);
  const stripeRef=useRef<StripeInstance|null>(null),cardRef=useRef<StripeCard|null>(null);
@@ -50,12 +50,12 @@ export function NuiteeFlightCheckout({passengers,customerEmail,customerPhone}:{p
    <label>Téléphone (indicatif)<input value={phoneCode} onChange={e=>setPhoneCode(e.target.value)} placeholder="+243"/></label>
    <label>Téléphone<input value={phone} onChange={e=>setPhone(e.target.value)} required/></label>
    <label>Nationalité (ISO 2)<input value={nationality} onChange={e=>setNationality(e.target.value.toUpperCase().slice(0,2))}/></label>
-   <label>Sexe<select value={gender} onChange={e=>setGender(e.target.value)}><option value="M">Masculin</option><option value="F">Féminin</option></select></label>
+   <label>Sexe<select value={gender} onChange={e=>setGender(e.target.value)}><option value="">Sélectionner…</option><option value="M">Masculin</option><option value="F">Féminin</option></select></label>
    <label>Pays d’émission passeport (ISO 2)<input value={issueCountry} onChange={e=>setIssueCountry(e.target.value.toUpperCase().slice(0,2))}/></label>
   </div>
   <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:12}}>
    <button type="button" className="pos-add-passenger" disabled={busy||!offerId.trim()} onClick={()=>void verify()}>1. Vérifier le tarif</button>
-   <button type="button" className="pos-add-passenger" disabled={busy||!sessionId||!email||!phone||passengers.some(p=>!p.firstName||!p.lastName||!p.dateOfBirth||!p.passportNumber||!p.passportExpiry)} onClick={()=>void prebook()}>2. Pré-réserver</button>
+   <button type="button" className="pos-add-passenger" disabled={busy||!sessionId||!email||!phone||!nationality||!gender||!issueCountry||passengers.some(p=>!p.firstName||!p.lastName||!p.dateOfBirth||!p.passportNumber||!p.passportExpiry)} onClick={()=>void prebook()}>2. Pré-réserver</button>
   </div>
   <div style={{marginTop:16,display:"block"}}>
    <div className="pos-eyebrow">PAIEMENT STRIPE</div><div id="nuitee-stripe-card" style={{padding:13,border:"1px solid #dfe4eb",borderRadius:8,marginTop:8}}/>
@@ -64,6 +64,6 @@ export function NuiteeFlightCheckout({passengers,customerEmail,customerPhone}:{p
   {status&&<p className="pos-inline-note"><ShieldCheck size={15}/>{status}</p>}
   {bookingId&&<div style={{marginTop:12}}><button type="button" className="pos-add-passenger" disabled={busy} onClick={()=>void refreshStatus()}><RefreshCw size={15}/> Actualiser le statut du billet</button><small>Référence fournisseur : {bookingId} · Statut : {bookingStatus||"en attente"}</small></div>}
   {bookingId&&bookingStatus.toUpperCase()==="CONFIRMED"&&<PosNotifications email={customerEmail} phone={customerPhone} bookingReference={bookingId} message={"Votre réservation est confirmée. Référence : "+bookingId+". Merci d’avoir choisi votre agence."}/> }
-  <small>Le billet n’est jamais déclaré émis avant le statut de confirmation retourné par la compagnie. Mobile Money n’est pas activé dans ce flux.</small>
+  <small>Les champs nationalité et pays d’émission doivent correspondre au passeport. Ce formulaire Nuitee traite actuellement les adultes uniquement (passengerType 0). Le billet n’est jamais déclaré émis avant confirmation compagnie. Mobile Money n’est pas activé.</small>
  </section>;
 }
