@@ -38,7 +38,7 @@ function parseMrz(text: string) {
 
   const line1 = first.padEnd(44, "<").slice(0, 44);
   let line2 = second.padEnd(44, "<").slice(0, 44);
-  const numericPositions = [0,1,2,3,4,5,6,7,8,9,13,14,15,16,17,18,19,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43];
+  const numericPositions = [9,13,14,15,16,17,18,19,21,22,23,24,25,26,27,43];
   const replacements: Record<string, string> = { O:"0", Q:"0", D:"0", I:"1", L:"1", S:"5", B:"8", Z:"2" };
   const chars = line2.split("");
   for (const index of numericPositions) chars[index] = replacements[chars[index]] ?? chars[index];
